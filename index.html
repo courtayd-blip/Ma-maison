@@ -195,14 +195,14 @@ $('#scan-read-crop').addEventListener('click',async()=>{
     const result=await worker.recognize(variant);
     const add=(value,confidence)=>{
      const digits=String(value||'').replace(/[^0-9]/g,'');
-     if(!/^\\d{5}$/.test(digits))return;
+     if(!/^\d{5}$/.test(digits))return;
      const old=found.get(digits);
      if(old){old.hits++;old.confidence=Math.max(old.confidence,Number(confidence)||0)}
      else found.set(digits,{digits,hits:1,confidence:Number(confidence)||0});
     };
     for(const word of (result.data.words||[]))add(word.text,word.confidence);
     const text=String(result.data.text||'');
-    for(const match of text.match(/\\b[0-9]{5}\\b/g)||[])add(match,result.data.confidence);
+    for(const match of text.match(/\b[0-9]{5}\b/g)||[])add(match,result.data.confidence);
    }
    candidates.push(...found.values());
   }else{
