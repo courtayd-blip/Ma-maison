@@ -178,7 +178,7 @@ $('#scan-read-crop').addEventListener('click',async()=>{
   const bi=bc.getImageData(0,0,binary.width,binary.height),bp=bi.data;
   for(let k=0;k<bp.length;k+=4){const v=bp[k]>145?255:0;bp[k]=bp[k+1]=bp[k+2]=v;}bc.putImageData(bi,0,0);
   const Tesseract=await loadMaisonOcr();worker=await Tesseract.createWorker('eng');
-  const variants=[gray,binary],isElectricity=$('#type').value==='electricity';
+  const variants=[gray,binary],candidates=[],isElectricity=$('#type').value==='electricity';
   if(isElectricity){
    // Le Linky affiche cinq chiffres : on lit chaque emplacement séparément.
    const columns=Array.from({length:5},()=>new Map());
