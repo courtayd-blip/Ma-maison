@@ -170,7 +170,7 @@ $('#scan-read-crop').addEventListener('click',async()=>{
   const source=document.createElement('canvas');source.width=Math.max(1,Math.round(sw*ratio));source.height=Math.max(1,Math.round(sh*ratio));
   const sc=source.getContext('2d',{willReadFrequently:true});sc.imageSmoothingEnabled=true;sc.imageSmoothingQuality='high';
   sc.drawImage(maisonScanBitmap,sx,sy,sw,sh,0,0,source.width,source.height);
-  const enlarged=document.createElement('canvas');const factor=Math.min(4,Math.max(2,Math.ceil(1400/source.width)));
+  const enlarged=document.createElement('canvas');const factor=isElectricity?1:Math.min(4,Math.max(2,Math.ceil(1400/source.width)));
   enlarged.width=source.width*factor;enlarged.height=source.height*factor;
   const ec=enlarged.getContext('2d',{willReadFrequently:true});ec.imageSmoothingEnabled=true;ec.imageSmoothingQuality='high';ec.drawImage(source,0,0,enlarged.width,enlarged.height);
   const gray=document.createElement('canvas');gray.width=enlarged.width;gray.height=enlarged.height;
