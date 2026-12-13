@@ -180,7 +180,7 @@ async function loadMaisonReminderSettings(){
 $('#save-reminder-settings').addEventListener('click',async()=>{
   if(!maisonCloudUser){reminderSettingsStatus('Connecte-toi d’abord à la sauvegarde automatique en ligne.');return}
   const day=Number($('#reminder-day').value),time=$('#reminder-time').value;
-  if(!Number.isInteger(day)||day<1||day>28||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)){
+  if(!Number.isInteger(day)||day<1||day>28||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){
     reminderSettingsStatus('Vérifie le jour (1 à 28) et l’heure.');return;
   }
   const button=$('#save-reminder-settings');button.disabled=true;
