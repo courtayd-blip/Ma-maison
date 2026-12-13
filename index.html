@@ -186,7 +186,7 @@ $('#scan-read-crop').addEventListener('click',async()=>{
   const bi=bc.getImageData(0,0,binary.width,binary.height),bp=bi.data;
   for(let k=0;k<bp.length;k+=4){const v=bp[k]>145?255:0;bp[k]=bp[k+1]=bp[k+2]=v;}bc.putImageData(bi,0,0);
   const Tesseract=await loadMaisonOcr();worker=await Tesseract.createWorker('eng');
-  const variants=[enlarged,gray,binary],candidates=[],isElectricity=$('#type').value==='electricity';
+  const variants=[enlarged,gray,binary],candidates=[];
   if(isElectricity){
    // Linky : lecture de la photo entière, sans supposer que l'écran est au centre.
    const found=new Map();
