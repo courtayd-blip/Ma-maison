@@ -160,9 +160,14 @@ $('#scan-read-crop').addEventListener('click',async()=>{
  button.disabled=true;status.textContent='⏳ Lecture de la zone sélectionnée…';
  let worker;
  try{
-  const sx=Math.round(r.x/ cropCanvas.width*maisonScanBitmap.width),sy=Math.round(r.y/cropCanvas.height*maisonScanBitmap.height);
-  const sw=Math.round(r.w/cropCanvas.width*maisonScanBitmap.width),sh=Math.round(r.h/cropCanvas.height*maisonScanBitmap.height);
-  const source=document.createElement('canvas');source.width=Math.max(1,sw);source.height=Math.max(1,sh);
+  const isElectricity=$('#type').value==='electricity';
+  // Pour le Linky, analyser toute la photo évite de manquer l’écran si le cadrage varie.
+  const maxSide=isElectricity?1800:1400,ratio=Math.min(1,maxSide/Math.max(maisonScanBitmap.width,maisonScanBitmap.height));
+  const sx=isElectricity?0:Math.round(r.x/cropCanvas.width*maisonScanBitmap.width);
+  const sy=isElectricity?0:Math.round(r.y/cropCanvas.height*maisonScanBitmap.height);
+  const sw=isElectricity?maisonScanBitmap.width:Math.round(r.w/cropCanvas.width*maisonScanBitmap.width);
+  const sh=isElectricity?maisonScanBitmap.height:Math.round(r.h/cropCanvas.height*maisonScanBitmap.height);
+  const source=document.createElement('canvas');source.width=Math.max(1,Math.round(sw*ratio));source.height=Math.max(1,Math.round(sh*ratio));
   const sc=source.getContext('2d',{willReadFrequently:true});sc.imageSmoothingEnabled=true;sc.imageSmoothingQuality='high';
   sc.drawImage(maisonScanBitmap,sx,sy,sw,sh,0,0,source.width,source.height);
   const enlarged=document.createElement('canvas');const factor=Math.min(4,Math.max(2,Math.ceil(1400/source.width)));
@@ -181,43 +186,25 @@ $('#scan-read-crop').addEventListener('click',async()=>{
   const bi=bc.getImageData(0,0,binary.width,binary.height),bp=bi.data;
   for(let k=0;k<bp.length;k+=4){const v=bp[k]>145?255:0;bp[k]=bp[k+1]=bp[k+2]=v;}bc.putImageData(bi,0,0);
   const Tesseract=await loadMaisonOcr();worker=await Tesseract.createWorker('eng');
-  const variants=[gray,binary],candidates=[],isElectricity=$('#type').value==='electricity';
+  const variants=[enlarged,gray,binary],candidates=[],isElectricity=$('#type').value==='electricity';
   if(isElectricity){
-   // Le Linky affiche cinq chiffres : on lit chaque emplacement séparément.
-   const columns=Array.from({length:5},()=>new Map());
-   const margin=Math.round(gray.width*.035),usableWidth=gray.width-margin*2;
-   for(let pos=0;pos<5;pos++){
-    const x=Math.round(margin+pos*usableWidth/5),right=Math.round(margin+(pos+1)*usableWidth/5);
-    for(const variant of variants){
-     const cell=document.createElement('canvas');cell.width=Math.max(1,right-x);cell.height=variant.height;
-     const cc=cell.getContext('2d',{willReadFrequently:true});cc.drawImage(variant,x,0,cell.width,cell.height,0,0,cell.width,cell.height);
-     for(const mode of ['10','13','8']){
-      await worker.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:mode,user_defined_dpi:'300'});
-      const result=await worker.recognize(cell);
-      const symbols=result.data.symbols||[];
-      let found=symbols.map(s=>({digit:String(s.text||'').replace(/[^0-9]/g,''),confidence:Number(s.confidence)||0})).filter(s=>s.digit.length===1);
-      if(!found.length){
-       const raw=String(result.data.text||'').replace(/[^0-9]/g,'');
-       if(raw.length)found=[{digit:raw[0],confidence:Number(result.data.confidence)||0}];
-      }
-      for(const item of found){
-       const old=columns[pos].get(item.digit);
-       if(old){old.hits++;old.confidence=Math.max(old.confidence,item.confidence)}
-       else columns[pos].set(item.digit,{digit:item.digit,hits:1,confidence:item.confidence});
-      }
-     }
-    }
+   // Linky : lecture de la photo entière, sans supposer que l'écran est au centre.
+   const found=new Map();
+   for(const variant of variants)for(const mode of ['11','6','3','7']){
+    await worker.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:mode,user_defined_dpi:'300',preserve_interword_spaces:'1'});
+    const result=await worker.recognize(variant);
+    const add=(value,confidence)=>{
+     const digits=String(value||'').replace(/[^0-9]/g,'');
+     if(!/^\\d{5}$/.test(digits))return;
+     const old=found.get(digits);
+     if(old){old.hits++;old.confidence=Math.max(old.confidence,Number(confidence)||0)}
+     else found.set(digits,{digits,hits:1,confidence:Number(confidence)||0});
+    };
+    for(const word of (result.data.words||[]))add(word.text,word.confidence);
+    const text=String(result.data.text||'');
+    for(const match of text.match(/\\b[0-9]{5}\\b/g)||[])add(match,result.data.confidence);
    }
-   const ranked=columns.map(col=>[...col.values()].sort((a,b)=>b.hits-a.hits||b.confidence-a.confidence).slice(0,4));
-   if(ranked.every(col=>col.length)){
-    let combos=[{digits:'',hits:0,confidence:0}];
-    for(const col of ranked){
-     const next=[];
-     for(const combo of combos)for(const item of col)next.push({digits:combo.digits+item.digit,hits:combo.hits+item.hits,confidence:combo.confidence+item.confidence});
-     combos=next.sort((a,b)=>b.hits-a.hits||b.confidence-a.confidence).slice(0,10);
-    }
-    const seen=new Set();for(const item of combos)if(!seen.has(item.digits)){seen.add(item.digits);candidates.push(item)}
-   }
+   candidates.push(...found.values());
   }else{
    const candidatesSeen=new Map();
    for(const variant of [enlarged,gray,binary])for(const mode of ['7','8','13','6']){
