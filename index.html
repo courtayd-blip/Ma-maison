@@ -111,36 +111,63 @@ $('#meter-photo').addEventListener('change',async e=>{
   const worker=await Tesseract.createWorker('eng');
   await worker.setParameters({tessedit_char_whitelist:'0123456789., ',tessedit_pageseg_mode:'6'});
   const imageBitmap=await createImageBitmap(file);
-  const canvas=document.createElement('canvas'),scale=Math.min(1,1800/imageBitmap.width);
+  // Agrandit l'image sans la déformer pour mieux lire les petits chiffres LCD.
+  const scale=Math.min(2,2600/imageBitmap.width);
+  const canvas=document.createElement('canvas');
   canvas.width=Math.round(imageBitmap.width*scale);canvas.height=Math.round(imageBitmap.height*scale);
-  const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(imageBitmap,0,0,canvas.width,canvas.height);
-  // Les chiffres rouges après la virgule des compteurs de gaz sont masqués avant la lecture.
+  const context=canvas.getContext('2d',{willReadFrequently:true});
+  context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';
+  context.drawImage(imageBitmap,0,0,canvas.width,canvas.height);
+  // Le gaz : les chiffres rouges après la virgule ne font pas partie de l'index entier.
   if($('#type').value==='gas'){
    const pixels=context.getImageData(0,0,canvas.width,canvas.height),data=pixels.data;
    for(let i=0;i<data.length;i+=4){const red=data[i],green=data[i+1],blue=data[i+2];if(red>105&&red>green*1.35&&red>blue*1.2){data[i]=255;data[i+1]=255;data[i+2]=255;}}
    context.putImageData(pixels,0,0);
   }
+  // Prépare plusieurs versions : couleur agrandie, niveaux de gris contrastés et noir/blanc.
+  const variants=[canvas];
+  const gray=document.createElement('canvas');gray.width=canvas.width;gray.height=canvas.height;
+  const gc=gray.getContext('2d',{willReadFrequently:true});gc.drawImage(canvas,0,0);
+  const image=gc.getImageData(0,0,gray.width,gray.height),px=image.data;
+  for(let i=0;i<px.length;i+=4){
+   const luminance=.299*px[i]+.587*px[i+1]+.114*px[i+2];
+   const contrast=Math.max(0,Math.min(255,(luminance-105)*1.75+128));
+   px[i]=px[i+1]=px[i+2]=contrast;
+  }
+  gc.putImageData(image,0,0);variants.push(gray);
+  const binary=document.createElement('canvas');binary.width=gray.width;binary.height=gray.height;
+  const bc=binary.getContext('2d',{willReadFrequently:true});bc.drawImage(gray,0,0);
+  const bi=bc.getImageData(0,0,binary.width,binary.height),bp=bi.data;
+  for(let i=0;i<bp.length;i+=4){const v=bp[i]>150?255:0;bp[i]=bp[i+1]=bp[i+2]=v;}
+  bc.putImageData(bi,0,0);variants.push(binary);
   const candidates=[];
-  const seen=new Set();
-  // Plusieurs modes de lecture augmentent les chances de repérer l'index.
-  for(const mode of ['6','11','7']){
-   await worker.setParameters({tessedit_char_whitelist:'0123456789., ',tessedit_pageseg_mode:mode});
-   const result=await worker.recognize(canvas);
-   for(const word of (result.data.words||[])){
-    const token=String(word.text||'').trim();
-    const digits=token.replace(/[^0-9]/g,'');
-    const isElectricity=$('#type').value==='electricity';
-    const validLength=isElectricity?digits.length===5:(digits.length>=4&&digits.length<=7);
-    if(validLength&&Number.isFinite(Number(digits))){
-     const key=digits;
-     const confidence=Number(word.confidence)||0;
-     if(!seen.has(key)){seen.add(key);candidates.push({digits,confidence});}
-     else{const existing=candidates.find(x=>x.digits===key);if(existing)existing.confidence=Math.max(existing.confidence,confidence);}
+  const seen=new Map();
+  const isElectricity=$('#type').value==='electricity';
+  // Chaque image est lue avec plusieurs découpages de page.
+  for(const variant of variants){
+   for(const mode of ['6','11','7','8']){
+    await worker.setParameters({tessedit_char_whitelist:'0123456789., ',tessedit_pageseg_mode:mode,preserve_interword_spaces:'1'});
+    const result=await worker.recognize(variant);
+    const add=(digits,confidence)=>{
+     const validLength=isElectricity?digits.length===5:(digits.length>=4&&digits.length<=7);
+     if(!validLength||!Number.isFinite(Number(digits)))return;
+     const previous=seen.get(digits);
+     if(previous){previous.confidence=Math.max(previous.confidence,confidence);previous.hits++;}
+     else{const item={digits,confidence,hits:1};seen.set(digits,item);candidates.push(item);}
+    };
+    for(const word of (result.data.words||[])){
+     const digits=String(word.text||'').replace(/[^0-9]/g,'');
+     add(digits,Number(word.confidence)||0);
     }
+    // Certains écrans sont reconnus comme une ligne entière et non comme un mot.
+    const raw=String(result.data.text||'');
+    const matches=isElectricity?raw.match(/(?<![0-9])[0-9]{5}(?![0-9])/g):raw.match(/(?<![0-9])[0-9]{4,7}(?![0-9])/g);
+    for(const digits of (matches||[]))add(digits,0);
    }
   }
-  await worker.terminate();imageBitmap.close();
-  candidates.sort((x,y)=>y.confidence-x.confidence);
+  imageBitmap.close();
+  await worker.terminate();
+  candidates.sort((x,y)=>y.hits-x.hits||y.confidence-x.confidence);
   const panel=$('#scan-candidates'),list=$('#scan-candidate-list');
   list.innerHTML='';
   if(!candidates.length){
@@ -153,7 +180,7 @@ $('#meter-photo').addEventListener('change',async e=>{
    choice.type='button';choice.className='btn secondary';
    choice.style.cssText='display:flex;justify-content:space-between;align-items:center;margin:0;text-align:left';
    const value=document.createElement('strong');value.textContent=candidate.digits;
-   const confidence=document.createElement('small');confidence.textContent='Lecture '+Math.round(candidate.confidence)+'% · Utiliser';
+   const confidence=document.createElement('small');confidence.textContent=(candidate.hits>1?'Repéré '+candidate.hits+' fois':'Lecture à vérifier')+' · Utiliser';
    choice.append(value,confidence);
    choice.addEventListener('click',()=>{
     $('#index').value=candidate.digits;
@@ -163,7 +190,7 @@ $('#meter-photo').addEventListener('change',async e=>{
    });
    list.appendChild(choice);
   }
-  status.textContent='✅ '+candidates.length+' proposition(s) détectée(s). Aucune valeur n’a été remplie automatiquement : choisis le bon index ci-dessous.';
+  status.textContent='✅ '+candidates.length+' proposition(s) détectée(s) après amélioration de l’image. Choisis celle qui correspond à l’écran.';
 
  }catch(error){status.textContent='⚠️ '+(error.message||'Lecture impossible. Tu peux saisir l’index manuellement.')}
  finally{button.disabled=false;e.target.value=''}
