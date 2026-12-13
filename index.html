@@ -77,7 +77,7 @@ footer{color:#8299b6}
 </div>
 <div class="card"><h2 style="margin-top:0">💾 Sauvegarde & données</h2><p class="muted">Tu peux conserver une copie sur ton ordinateur ou importer une sauvegarde JSON. Tes relevés sont également synchronisés automatiquement en ligne lorsque tu es connecté.</p><button class="btn" id="export">⬇ Exporter mes données</button><label class="btn secondary" style="display:block;text-align:center;cursor:pointer">⬆ Importer une sauvegarde<input id="import" type="file" accept="application/json,.json" class="hidden"></label><p id="backup-msg" class="muted" aria-live="polite"></p></div>
 
-<div class="card"><h3 style="margin-top:0">🧾 Rappel mensuel des relevés</h3><p class="muted">Choisis le jour du mois (de 1 à 28) et l’heure à laquelle tu souhaites recevoir ton rappel. Il sera envoyé automatiquement, même lorsque l’application est fermée.</p><label class="field">Jour du mois (1 à 28)<input id="reminder-day" type="number" min="1" max="28" step="1" value="1"></label><label class="field">Heure du rappel<input id="reminder-time" type="time" value="09:00"></label><button class="btn" id="save-reminder-settings">Enregistrer le rappel</button><p id="reminder-settings-status" class="muted" aria-live="polite">Connecte-toi à ton compte pour consulter et modifier le rappel.</p></div><div class="card"><h3>🔔 Autorisations de notification</h3><button class="btn secondary" id="allow-notifications">Autoriser les notifications</button><p id="notification-status" class="muted" aria-live="polite">Autorise les notifications lorsque ton Samsung le demande.</p><p class="notice">Les rappels sont envoyés par le serveur de notifications Supabase, même lorsque l’application est fermée, si les notifications Push sont activées sur cet appareil et que tu es connecté à ton compte.</p></div>
+<div class="card"><h3 style="margin-top:0">🧾 Rappel mensuel des relevés</h3><p class="muted">Le rappel est géré automatiquement par le serveur Supabase : premier dimanche de chaque mois à 9 h, même lorsque l’application est fermée. Aucune case à activer ici.</p></div><div class="card"><h3>🔔 Autorisations de notification</h3><button class="btn secondary" id="allow-notifications">Autoriser les notifications</button><p id="notification-status" class="muted" aria-live="polite">Autorise les notifications lorsque ton Samsung le demande.</p><p class="notice">Les rappels sont envoyés par le serveur de notifications Supabase, même lorsque l’application est fermée, si les notifications Push sont activées sur cet appareil et que tu es connecté à ton compte.</p></div>
 <div class="card"><h3>⚠️ Réinitialiser</h3><p class="muted">Supprime définitivement tous les relevés enregistrés sur cet appareil. Fais une sauvegarde avant.</p><button class="btn danger" id="reset">Effacer tous les relevés</button></div><div class="card"><h3>À savoir</h3><p class="notice">Pour garder tes données, utilise toujours le même navigateur et évite d'effacer ses données de site. Une sauvegarde JSON permet de transférer tes relevés vers un autre téléphone.</p></div></section>
 <footer>Ma Maison · Données stockées sur cet appareil</footer>
 </div>
@@ -158,44 +158,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshMai
 maisonSupabase.auth.onAuthStateChange(()=>refreshMaisonPushStatus());
 let maisonCloudUser=null,maisonCloudReady=false,maisonBackupTimer=null,maisonCloudBusy=false;
 const cloudStatus=(s)=>{const el=$('#cloud-status');if(el)el.textContent=s};
-const reminderSettingsStatus=(s)=>{const el=$('#reminder-settings-status');if(el)el.textContent=s};
-async function loadMaisonReminderSettings(){
-  if(!maisonCloudUser){reminderSettingsStatus('Connecte-toi à ton compte pour consulter et modifier le rappel.');return}
-  reminderSettingsStatus('Chargement de tes préférences…');
-  const {data,error}=await maisonSupabase.from('maison_reminder_settings')
-    .select('schedule_type,day_of_month,reminder_time')
-    .eq('user_id',maisonCloudUser.id).maybeSingle();
-  if(error){reminderSettingsStatus('Impossible de lire tes préférences : '+error.message);return}
-  if(data){
-    $('#reminder-day').value=String(data.day_of_month||1);
-    $('#reminder-time').value=String(data.reminder_time||'09:00').slice(0,5);
-    reminderSettingsStatus(data.schedule_type==='first_sunday'
-      ? 'Réglage actuel : premier dimanche du mois à '+String(data.reminder_time||'09:00').slice(0,5)+'. Choisis un jour ci-dessus pour le personnaliser.'
-      : 'Réglage actuel : le '+data.day_of_month+' de chaque mois à '+String(data.reminder_time||'09:00').slice(0,5)+'.');
-  }else{
-    $('#reminder-day').value='1';$('#reminder-time').value='09:00';
-    reminderSettingsStatus('Aucun réglage personnalisé. Choisis un jour et une heure, puis enregistre.');
-  }
-}
-$('#save-reminder-settings').addEventListener('click',async()=>{
-  if(!maisonCloudUser){reminderSettingsStatus('Connecte-toi d’abord à la sauvegarde automatique en ligne.');return}
-  const day=Number($('#reminder-day').value),time=$('#reminder-time').value;
-  if(!Number.isInteger(day)||day<1||day>28||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){
-    reminderSettingsStatus('Vérifie le jour (1 à 28) et l’heure.');return;
-  }
-  const button=$('#save-reminder-settings');button.disabled=true;
-  reminderSettingsStatus('Enregistrement de tes préférences…');
-  try{
-    const {error}=await maisonSupabase.from('maison_reminder_settings').upsert({
-      user_id:maisonCloudUser.id,schedule_type:'day_of_month',day_of_month:day,
-      reminder_time:time,timezone:'Europe/Paris',updated_at:new Date().toISOString()
-    },{onConflict:'user_id'});
-    if(error)throw error;
-    reminderSettingsStatus('✅ Rappel enregistré : le '+day+' de chaque mois à '+time+'.');
-  }catch(e){reminderSettingsStatus('Enregistrement impossible : '+e.message)}
-  finally{button.disabled=false}
-});
-
 function syncCloudButtons(){const connected=!!maisonCloudUser;$('#cloud-login-fields').classList.toggle('hidden',connected);$('#cloud-signed-in').classList.toggle('hidden',!connected);$('#cloud-signed-in-label').textContent=connected?'Connecté en tant que '+(maisonCloudUser.email||'compte Supabase'):' ';$('#cloud-login').classList.toggle('hidden',connected);$('#cloud-signup').classList.toggle('hidden',connected);$('#cloud-logout').classList.toggle('hidden',!connected);const actions=$('#cloud-actions');if(actions)actions.classList.toggle('hidden',!connected);const dot=$('#cloud-connection-dot'),label=$('#cloud-connection-label');if(dot)dot.className='cloud-dot '+(connected?'online':'offline');if(label)label.textContent=connected?'Connecté':'Déconnecté'}
 function maisonBackupPayload(){return {readings,reminders,version:1,updatedAt:new Date().toISOString()}}
 function scheduleCloudBackup(){if(!maisonCloudReady||!maisonCloudUser||maisonCloudBusy)return;clearTimeout(maisonBackupTimer);maisonBackupTimer=setTimeout(uploadMaisonBackup,1100)}
@@ -212,7 +174,7 @@ function maisonBackupSummary(payload){const count=Array.isArray(payload?.reading
 $('#cloud-verify').addEventListener('click',async()=>{const b=$('#cloud-verify');b.disabled=true;try{const row=await getMaisonCloudBackup();const when=new Date(row.updated_at||row.backup_data.updatedAt||Date.now()).toLocaleString('fr-FR');cloudStatus('✅ Sauvegarde en ligne vérifiée · '+when+' · '+maisonBackupSummary(row.backup_data)+'. Aucune donnée n’a été modifiée.')}catch(e){cloudStatus('Vérification impossible : '+e.message)}finally{b.disabled=false}});
 $('#cloud-restore').addEventListener('click',async()=>{const b=$('#cloud-restore');b.disabled=true;try{const row=await getMaisonCloudBackup();const when=new Date(row.updated_at||row.backup_data.updatedAt||Date.now()).toLocaleString('fr-FR');if(!Array.isArray(row.backup_data.readings))throw new Error('Le contenu de la sauvegarde est invalide.');if(!confirm('Restaurer la sauvegarde Supabase du '+when+' ('+maisonBackupSummary(row.backup_data)+') ?\\n\\nLes relevés actuellement présents sur cet appareil seront remplacés.'))return;clearTimeout(maisonBackupTimer);readings=row.backup_data.readings;localStorage.setItem(KEY,JSON.stringify(readings));if(row.backup_data.reminders){reminders={...defaultReminders,...row.backup_data.reminders,backup:{...defaultReminders.backup,...(row.backup_data.reminders.backup||{})},reading:{...defaultReminders.reading,...(row.backup_data.reminders.reading||{})}};localStorage.setItem(REMINDER_KEY,JSON.stringify(reminders));syncReminderForm()}render();cloudStatus('✅ Sauvegarde en ligne restaurée sur cet appareil · '+when);scheduleCloudBackup()}catch(e){cloudStatus('Restauration impossible : '+e.message)}finally{b.disabled=false}});
 $('#cloud-send').addEventListener('click',async()=>{const b=$('#cloud-send');b.disabled=true;try{if(!confirm('Envoyer les données présentes sur cet appareil vers Supabase ? La sauvegarde en ligne actuelle sera remplacée.'))return;clearTimeout(maisonBackupTimer);const payload=maisonBackupPayload();const {error}=await maisonSupabase.from('maison_backups').upsert({user_id:maisonCloudUser.id,backup_data:payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;cloudStatus('✅ Les données de cet appareil ont été envoyées vers Supabase · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}catch(e){cloudStatus('Envoi impossible : '+e.message)}finally{b.disabled=false}});
-async function setMaisonCloudSession(session){maisonCloudUser=session?.user||null;syncCloudButtons();if(!maisonCloudUser){maisonCloudReady=false;cloudStatus('Non connecté à la sauvegarde en ligne.');return}await loadMaisonCloud();await loadMaisonReminderSettings()}
+async function setMaisonCloudSession(session){maisonCloudUser=session?.user||null;syncCloudButtons();if(!maisonCloudUser){maisonCloudReady=false;cloudStatus('Non connecté à la sauvegarde en ligne.');return}await loadMaisonCloud()}
 $('#cloud-signup').addEventListener('click',async()=>{const email=$('#cloud-email').value.trim(),password=$('#cloud-password').value;if(!email||password.length<6){cloudStatus('Saisis ton e-mail et un mot de passe de 6 caractères minimum.');return}cloudStatus('Création du compte…');const {data,error}=await maisonSupabase.auth.signUp({email,password,emailRedirectTo:location.href.split('#')[0]});if(error){cloudStatus('Erreur : '+error.message);return}if(data.session)await setMaisonCloudSession(data.session);else cloudStatus('Compte créé. Vérifie tes e-mails et clique sur le lien de confirmation, puis connecte-toi ici.')});
 $('#cloud-login').addEventListener('click',async()=>{const email=$('#cloud-email').value.trim(),password=$('#cloud-password').value;if(!email||!password){cloudStatus('Saisis ton e-mail et ton mot de passe.');return}cloudStatus('Connexion…');const {data,error}=await maisonSupabase.auth.signInWithPassword({email,password});if(error){cloudStatus('Erreur de connexion : '+error.message);return}await setMaisonCloudSession(data.session)});
 $('#cloud-logout').addEventListener('click',async()=>{const {error}=await maisonSupabase.auth.signOut();if(error){cloudStatus('Erreur : '+error.message);return}await setMaisonCloudSession(null)});
