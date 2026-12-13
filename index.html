@@ -137,7 +137,9 @@ async function refreshMaisonPushStatus(){
     updateNotificationStatus();
   }
 }
+refreshMaisonPushStatus();
 window.addEventListener('load',()=>refreshMaisonPushStatus());
+window.addEventListener('pageshow',()=>refreshMaisonPushStatus());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshMaisonPushStatus()});
 maisonSupabase.auth.onAuthStateChange(()=>refreshMaisonPushStatus());
 let maisonCloudUser=null,maisonCloudReady=false,maisonBackupTimer=null,maisonCloudBusy=false;
