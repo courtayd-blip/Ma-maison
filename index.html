@@ -233,7 +233,7 @@ $('#scan-read-crop').addEventListener('click',async()=>{
   }
   candidates.sort((a,b)=>b.hits-a.hits||b.confidence-a.confidence);
   const panel=$('#scan-candidates'),list=$('#scan-candidate-list');list.innerHTML='';
-  if(!candidates.length){panel.classList.add('hidden');status.textContent=isElectricity?'Aucun groupe de 5 chiffres détecté. Agrandis la sélection autour des chiffres et réessaie, ou saisis l’index manuellement.':'Aucun index clair détecté. Agrandis la sélection ou saisis l’index manuellement.';return}
+  if(!candidates.length){panel.classList.add('hidden');status.textContent=isElectricity?'Je n’arrive pas à repérer les 5 chiffres sur cette photo. Reprends-la en plaçant l’écran bien au centre, ou saisis l’index manuellement.':'Je n’arrive pas à lire clairement l’index sur cette photo. Reprends-la ou saisis l’index manuellement.';return}
   panel.classList.remove('hidden');
   $('#index').value=candidates[0].digits;
   updateReadingPreview();
