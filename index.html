@@ -120,6 +120,26 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addE
 const MAISON_SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
 const MAISON_SUPABASE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
 const maisonSupabase=window.supabase.createClient(MAISON_SUPABASE_URL,MAISON_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+async function refreshMaisonPushStatus(){
+  const status=$('#notification-status');
+  if(!('Notification'in window)){updateNotificationStatus();return}
+  if(Notification.permission!=='granted'){updateNotificationStatus();return}
+  if(!('serviceWorker'in navigator)||!('PushManager'in window)){updateNotificationStatus();return}
+  try{
+    const registration=await navigator.serviceWorker.ready;
+    const subscription=await registration.pushManager.getSubscription();
+    if(subscription){
+      status.textContent='✅ Notifications Push activées sur cet appareil.';
+    }else{
+      status.textContent='Notifications autorisées, mais abonnement Push absent. Appuie sur « Autoriser les notifications » pour le rétablir.';
+    }
+  }catch{
+    updateNotificationStatus();
+  }
+}
+window.addEventListener('load',()=>refreshMaisonPushStatus());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshMaisonPushStatus()});
+maisonSupabase.auth.onAuthStateChange(()=>refreshMaisonPushStatus());
 let maisonCloudUser=null,maisonCloudReady=false,maisonBackupTimer=null,maisonCloudBusy=false;
 const cloudStatus=(s)=>{const el=$('#cloud-status');if(el)el.textContent=s};
 function syncCloudButtons(){const connected=!!maisonCloudUser;$('#cloud-login').classList.toggle('hidden',connected);$('#cloud-signup').classList.toggle('hidden',connected);$('#cloud-logout').classList.toggle('hidden',!connected);const actions=$('#cloud-actions');if(actions)actions.classList.toggle('hidden',!connected);const dot=$('#cloud-connection-dot'),label=$('#cloud-connection-label');if(dot)dot.className='cloud-dot '+(connected?'online':'offline');if(label)label.textContent=connected?'Connecté':'Déconnecté';$('#cloud-email').disabled=false;$('#cloud-password').disabled=false;if(connected&&!$('#cloud-email').value)$('#cloud-email').value=maisonCloudUser.email||''}
