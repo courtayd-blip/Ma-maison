@@ -112,7 +112,7 @@ function firstSunday(d){return d.getDay()===0&&d.getDate()<=7}
 function notifyOnce(kind,key,title,body){const item=reminders[kind];if(item.last===key)return;item.last=key;saveReminders();if('Notification'in window&&Notification.permission==='granted'){try{if('serviceWorker'in navigator&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'./icon-192.png',badge:'./icon-192.png',tag:'ma-maison-'+kind+'-'+key})).catch(()=>new Notification(title,{body,icon:'./icon-192.png'}))}else new Notification(title,{body,icon:'./icon-192.png'})}catch{}}}
 function checkReminders(){/* Le rappel des relevés est envoyé par Supabase Push. */}
 syncReminderForm();checkReminders();setInterval(checkReminders,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkReminders()});
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await reg.update()}catch(e){console.warn('Mise à jour du service worker impossible',e)}});render();
 
 /* Sauvegarde Supabase — espace séparé de Mon Budget */
 const MAISON_SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
