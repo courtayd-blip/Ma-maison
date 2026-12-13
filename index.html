@@ -54,7 +54,7 @@ footer{color:#8299b6}
 <h2 class="section-title">📊 Évolution des consommations</h2>
 <div id="charts"></div>
 </section>
-<section id="new" class="view"><div class="card reading-wizard"><h2 style="margin:0 0 6px">＋ Nouveau relevé</h2><p class="muted" style="margin:0 0 18px">Suis les étapes ci-dessous pour enregistrer ton compteur.</p><div class="wizard-step"><span class="step-number">1</span><div><strong>Quel compteur veux-tu relever ?</strong><p class="muted" style="margin:4px 0 10px">Choisis le compteur concerné.</p></div></div><div class="meter-choices" role="group" aria-label="Choisir le compteur"><button class="meter-choice active" type="button" data-meter="gas"><span>🔥</span><strong>Gaz</strong><small>m³</small></button><button class="meter-choice" type="button" data-meter="electricity"><span>⚡</span><strong>Électricité</strong><small>kWh</small></button><button class="meter-choice" type="button" data-meter="water"><span>💧</span><strong>Eau</strong><small>m³</small></button></div><form id="reading-form"><select id="type" class="hidden" aria-hidden="true" tabindex="-1"><option value="gas">Gaz</option><option value="electricity">Électricité</option><option value="water">Eau</option></select><div class="previous-reading" id="previous-reading" aria-live="polite"></div><div class="wizard-step" style="margin-top:20px"><span class="step-number">2</span><div><strong>Quel index est affiché sur ton compteur ?</strong><p class="muted" style="margin:4px 0 0">Recopie le chiffre affiché, sans faire le calcul de consommation.</p></div></div><label class="field">Nouvel index <input id="index" type="number" min="0" step="0.001" required placeholder="Ex. 5002" inputmode="decimal"></label><div class="scan-panel"><button class="btn secondary" id="scan-meter" type="button">📷 Prendre une photo du compteur</button><input id="meter-photo" type="file" accept="image/*" capture="environment" class="hidden"><p id="scan-status" class="muted" aria-live="polite">Photographie les chiffres de près, bien nets et sans reflet. Tu pourras vérifier l’index avant de l’enregistrer.</p><div id="scan-candidates" class="hidden" style="margin-top:12px;padding:12px;border:1px solid #355271;border-radius:13px;background:#091a30"><strong style="display:block;margin-bottom:8px;color:#dcecff">Chiffres détectés — choisis celui qui correspond à ton compteur :</strong><div id="scan-candidate-list" style="display:grid;gap:8px"></div><p class="muted" style="margin:10px 0 0">Si ton index n’apparaît pas, saisis-le directement dans le champ « Nouvel index ».</p></div></div><div class="wizard-step" style="margin-top:18px"><span class="step-number">3</span><div><strong>À quelle date as-tu relevé le compteur ?</strong></div></div><label class="field">Date du relevé<input id="date" type="date" required></label><div class="reading-preview" id="reading-preview" aria-live="polite">La consommation sera calculée automatiquement après l'enregistrement.</div><button class="btn" type="submit" style="margin-top:16px">✓ Enregistrer mon relevé</button></form></div></section>
+<section id="new" class="view"><div class="card reading-wizard"><h2 style="margin:0 0 6px">＋ Nouveau relevé</h2><p class="muted" style="margin:0 0 18px">Suis les étapes ci-dessous pour enregistrer ton compteur.</p><div class="wizard-step"><span class="step-number">1</span><div><strong>Quel compteur veux-tu relever ?</strong><p class="muted" style="margin:4px 0 10px">Choisis le compteur concerné.</p></div></div><div class="meter-choices" role="group" aria-label="Choisir le compteur"><button class="meter-choice active" type="button" data-meter="gas"><span>🔥</span><strong>Gaz</strong><small>m³</small></button><button class="meter-choice" type="button" data-meter="electricity"><span>⚡</span><strong>Électricité</strong><small>kWh</small></button><button class="meter-choice" type="button" data-meter="water"><span>💧</span><strong>Eau</strong><small>m³</small></button></div><form id="reading-form"><select id="type" class="hidden" aria-hidden="true" tabindex="-1"><option value="gas">Gaz</option><option value="electricity">Électricité</option><option value="water">Eau</option></select><div class="previous-reading" id="previous-reading" aria-live="polite"></div><div class="wizard-step" style="margin-top:20px"><span class="step-number">2</span><div><strong>Quel index est affiché sur ton compteur ?</strong><p class="muted" style="margin:4px 0 0">Recopie le chiffre affiché, sans faire le calcul de consommation.</p></div></div><label class="field">Nouvel index <input id="index" type="number" min="0" step="0.001" required placeholder="Ex. 5002" inputmode="decimal"></label><div class="scan-panel"><button class="btn secondary" id="scan-meter" type="button">📷 Prendre une photo du compteur</button><input id="meter-photo" type="file" accept="image/*" capture="environment" class="hidden"><p id="scan-status" class="muted" aria-live="polite">Photographie les chiffres de près, bien nets et sans reflet. Tu pourras vérifier l’index avant de l’enregistrer.</p><div id="scan-crop-editor" class="hidden" style="margin-top:12px;padding:12px;border:1px solid #355271;border-radius:13px;background:#091a30"><strong style="display:block;margin-bottom:6px;color:#dcecff">Encadre les chiffres</strong><p class="muted" style="margin:0 0 9px">Glisse ton doigt ou ta souris autour des chiffres de l’écran, puis appuie sur « Lire cette zone ».</p><canvas id="scan-crop-canvas" style="display:block;width:100%;height:auto;border-radius:8px;touch-action:none;background:#000"></canvas><button class="btn" id="scan-read-crop" type="button" style="margin-top:10px">🔎 Lire cette zone</button></div><div id="scan-candidates" class="hidden" style="margin-top:12px;padding:12px;border:1px solid #355271;border-radius:13px;background:#091a30"><strong style="display:block;margin-bottom:8px;color:#dcecff">Chiffres détectés — choisis celui qui correspond à ton compteur :</strong><div id="scan-candidate-list" style="display:grid;gap:8px"></div><p class="muted" style="margin:10px 0 0">Si ton index n’apparaît pas, saisis-le directement dans le champ « Nouvel index ».</p></div></div><div class="wizard-step" style="margin-top:18px"><span class="step-number">3</span><div><strong>À quelle date as-tu relevé le compteur ?</strong></div></div><label class="field">Date du relevé<input id="date" type="date" required></label><div class="reading-preview" id="reading-preview" aria-live="polite">La consommation sera calculée automatiquement après l'enregistrement.</div><button class="btn" type="submit" style="margin-top:16px">✓ Enregistrer mon relevé</button></form></div></section>
 <section id="history" class="view"><div class="card"><div class="row"><h2 style="margin:0">Historique</h2><select id="filter" aria-label="Filtrer l'historique" style="max-width:145px;padding:10px;border:1px solid #dce4ef;border-radius:12px"><option value="all">Tous</option><option value="gas">Gaz</option><option value="electricity">Électricité</option><option value="water">Eau</option></select></div><div id="history-list" style="margin-top:12px"></div></div></section>
 <section id="settings" class="view">
 <!-- Protection PIN présente en premier dans les réglages : build v6 -->
@@ -103,98 +103,114 @@ function loadMaisonOcr(){
  return maisonOcrPromise;
 }
 $('#scan-meter').addEventListener('click',()=>$('#meter-photo').click());
+let maisonScanBitmap=null,maisonScanRect=null,maisonScanDrag=null;
+const cropCanvas=$('#scan-crop-canvas'),cropCtx=cropCanvas.getContext('2d');
+function paintScanCrop(){
+ if(!maisonScanBitmap)return;
+ cropCtx.clearRect(0,0,cropCanvas.width,cropCanvas.height);
+ cropCtx.drawImage(maisonScanBitmap,0,0,cropCanvas.width,cropCanvas.height);
+ const r=maisonScanRect;if(!r)return;
+ cropCtx.save();cropCtx.fillStyle='rgba(0,0,0,.42)';
+ cropCtx.fillRect(0,0,cropCanvas.width,cropCanvas.height);
+ cropCtx.clearRect(r.x,r.y,r.w,r.h);
+ cropCtx.drawImage(maisonScanBitmap,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);
+ cropCtx.strokeStyle='#38d6ff';cropCtx.lineWidth=Math.max(3,cropCanvas.width/300);
+ cropCtx.strokeRect(r.x,r.y,r.w,r.h);cropCtx.restore();
+}
+function scanPointerPoint(event){
+ const rect=cropCanvas.getBoundingClientRect();
+ return {x:Math.max(0,Math.min(cropCanvas.width,(event.clientX-rect.left)*cropCanvas.width/rect.width)),y:Math.max(0,Math.min(cropCanvas.height,(event.clientY-rect.top)*cropCanvas.height/rect.height))};
+}
+cropCanvas.addEventListener('pointerdown',event=>{
+ if(!maisonScanBitmap)return;event.preventDefault();cropCanvas.setPointerCapture(event.pointerId);
+ const p=scanPointerPoint(event);maisonScanDrag={x:p.x,y:p.y};maisonScanRect={x:p.x,y:p.y,w:1,h:1};paintScanCrop();
+});
+cropCanvas.addEventListener('pointermove',event=>{
+ if(!maisonScanDrag)return;const p=scanPointerPoint(event);
+ maisonScanRect={x:Math.min(p.x,maisonScanDrag.x),y:Math.min(p.y,maisonScanDrag.y),w:Math.abs(p.x-maisonScanDrag.x),h:Math.abs(p.y-maisonScanDrag.y)};
+ paintScanCrop();
+});
+function finishScanCrop(){if(maisonScanDrag){maisonScanDrag=null;paintScanCrop()}}
+cropCanvas.addEventListener('pointerup',finishScanCrop);cropCanvas.addEventListener('pointercancel',finishScanCrop);
 $('#meter-photo').addEventListener('change',async e=>{
  const file=e.target.files?.[0];if(!file)return;
- const status=$('#scan-status'),button=$('#scan-meter');button.disabled=true;status.textContent='⏳ Lecture de la photo en cours… Cela peut prendre quelques secondes.';
+ const status=$('#scan-status'),button=$('#scan-meter');
  try{
-  const Tesseract=await loadMaisonOcr();
-  const worker=await Tesseract.createWorker('eng');
-  await worker.setParameters({tessedit_char_whitelist:'0123456789., ',tessedit_pageseg_mode:'6'});
-  const imageBitmap=await createImageBitmap(file);
-  // Agrandit l'image sans la déformer pour mieux lire les petits chiffres LCD.
-  const scale=Math.min(2,2600/imageBitmap.width);
-  const canvas=document.createElement('canvas');
-  canvas.width=Math.round(imageBitmap.width*scale);canvas.height=Math.round(imageBitmap.height*scale);
-  const context=canvas.getContext('2d',{willReadFrequently:true});
-  context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';
-  context.drawImage(imageBitmap,0,0,canvas.width,canvas.height);
-  // Le gaz : les chiffres rouges après la virgule ne font pas partie de l'index entier.
-  if($('#type').value==='gas'){
-   const pixels=context.getImageData(0,0,canvas.width,canvas.height),data=pixels.data;
-   for(let i=0;i<data.length;i+=4){const red=data[i],green=data[i+1],blue=data[i+2];if(red>105&&red>green*1.35&&red>blue*1.2){data[i]=255;data[i+1]=255;data[i+2]=255;}}
-   context.putImageData(pixels,0,0);
-  }
-  // Prépare plusieurs versions : couleur agrandie, niveaux de gris contrastés et noir/blanc.
-  const variants=[canvas];
-  const gray=document.createElement('canvas');gray.width=canvas.width;gray.height=canvas.height;
-  const gc=gray.getContext('2d',{willReadFrequently:true});gc.drawImage(canvas,0,0);
-  const image=gc.getImageData(0,0,gray.width,gray.height),px=image.data;
-  for(let i=0;i<px.length;i+=4){
-   const luminance=.299*px[i]+.587*px[i+1]+.114*px[i+2];
-   const contrast=Math.max(0,Math.min(255,(luminance-105)*1.75+128));
-   px[i]=px[i+1]=px[i+2]=contrast;
-  }
-  gc.putImageData(image,0,0);variants.push(gray);
+  status.textContent='⏳ Préparation de la photo…';
+  maisonScanBitmap=await createImageBitmap(file);
+  const scale=Math.min(1,1200/maisonScanBitmap.width,900/maisonScanBitmap.height);
+  cropCanvas.width=Math.max(1,Math.round(maisonScanBitmap.width*scale));
+  cropCanvas.height=Math.max(1,Math.round(maisonScanBitmap.height*scale));
+  maisonScanRect={x:cropCanvas.width*.08,y:cropCanvas.height*.28,w:cropCanvas.width*.84,h:cropCanvas.height*.44};
+  paintScanCrop();$('#scan-crop-editor').classList.remove('hidden');
+  $('#scan-candidates').classList.add('hidden');
+  status.textContent='Photo prête. Encadre maintenant uniquement la rangée des chiffres.';
+ }catch(error){status.textContent='⚠️ Impossible d’ouvrir cette photo. Reprends-la.'}
+ finally{e.target.value=''}
+});
+$('#scan-read-crop').addEventListener('click',async()=>{
+ if(!maisonScanBitmap||!maisonScanRect)return;
+ const status=$('#scan-status'),button=$('#scan-read-crop');
+ const r=maisonScanRect;
+ if(r.w<20||r.h<12){status.textContent='Sélection trop petite. Encadre toute la rangée des chiffres.';return}
+ button.disabled=true;status.textContent='⏳ Lecture de la zone sélectionnée…';
+ let worker;
+ try{
+  const sx=Math.round(r.x/ cropCanvas.width*maisonScanBitmap.width),sy=Math.round(r.y/cropCanvas.height*maisonScanBitmap.height);
+  const sw=Math.round(r.w/cropCanvas.width*maisonScanBitmap.width),sh=Math.round(r.h/cropCanvas.height*maisonScanBitmap.height);
+  const source=document.createElement('canvas');source.width=Math.max(1,sw);source.height=Math.max(1,sh);
+  const sc=source.getContext('2d',{willReadFrequently:true});sc.imageSmoothingEnabled=true;sc.imageSmoothingQuality='high';
+  sc.drawImage(maisonScanBitmap,sx,sy,sw,sh,0,0,source.width,source.height);
+  const enlarged=document.createElement('canvas');const factor=Math.min(4,Math.max(2,Math.ceil(1400/source.width)));
+  enlarged.width=source.width*factor;enlarged.height=source.height*factor;
+  const ec=enlarged.getContext('2d',{willReadFrequently:true});ec.imageSmoothingEnabled=true;ec.imageSmoothingQuality='high';ec.drawImage(source,0,0,enlarged.width,enlarged.height);
+  const gray=document.createElement('canvas');gray.width=enlarged.width;gray.height=enlarged.height;
+  const gc=gray.getContext('2d',{willReadFrequently:true});gc.drawImage(enlarged,0,0);
+  const pixels=gc.getImageData(0,0,gray.width,gray.height),data=pixels.data;
+  let min=255,max=0;
+  for(let k=0;k<data.length;k+=4){const v=.299*data[k]+.587*data[k+1]+.114*data[k+2];min=Math.min(min,v);max=Math.max(max,v);data[k]=data[k+1]=data[k+2]=v;}
+  const range=Math.max(1,max-min);
+  for(let k=0;k<data.length;k+=4){const v=Math.max(0,Math.min(255,(data[k]-min)*255/range));data[k]=data[k+1]=data[k+2]=v;}
+  gc.putImageData(pixels,0,0);
   const binary=document.createElement('canvas');binary.width=gray.width;binary.height=gray.height;
   const bc=binary.getContext('2d',{willReadFrequently:true});bc.drawImage(gray,0,0);
   const bi=bc.getImageData(0,0,binary.width,binary.height),bp=bi.data;
-  for(let i=0;i<bp.length;i+=4){const v=bp[i]>150?255:0;bp[i]=bp[i+1]=bp[i+2]=v;}
-  bc.putImageData(bi,0,0);variants.push(binary);
-  const candidates=[];
-  const seen=new Map();
-  const isElectricity=$('#type').value==='electricity';
-  // Chaque image est lue avec plusieurs découpages de page.
-  for(const variant of variants){
-   for(const mode of ['6','11','7','8']){
-    await worker.setParameters({tessedit_char_whitelist:'0123456789., ',tessedit_pageseg_mode:mode,preserve_interword_spaces:'1'});
-    const result=await worker.recognize(variant);
-    const add=(digits,confidence)=>{
-     const validLength=isElectricity?digits.length===5:(digits.length>=4&&digits.length<=7);
-     if(!validLength||!Number.isFinite(Number(digits)))return;
-     const previous=seen.get(digits);
-     if(previous){previous.confidence=Math.max(previous.confidence,confidence);previous.hits++;}
-     else{const item={digits,confidence,hits:1};seen.set(digits,item);candidates.push(item);}
-    };
-    for(const word of (result.data.words||[])){
-     const digits=String(word.text||'').replace(/[^0-9]/g,'');
-     add(digits,Number(word.confidence)||0);
-    }
-    // Certains écrans sont reconnus comme une ligne entière et non comme un mot.
-    const raw=String(result.data.text||'');
-    const matches=isElectricity?raw.match(/(?<![0-9])[0-9]{5}(?![0-9])/g):raw.match(/(?<![0-9])[0-9]{4,7}(?![0-9])/g);
-    for(const digits of (matches||[]))add(digits,0);
-   }
+  for(let k=0;k<bp.length;k+=4){const v=bp[k]>145?255:0;bp[k]=bp[k+1]=bp[k+2]=v;}bc.putImageData(bi,0,0);
+  const Tesseract=await loadMaisonOcr();worker=await Tesseract.createWorker('eng');
+  const variants=[enlarged,gray,binary],candidates=[],seen=new Map(),isElectricity=$('#type').value==='electricity';
+  for(const variant of variants)for(const mode of ['7','8','13','6']){
+   await worker.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:mode, user_defined_dpi:'300'});
+   const result=await worker.recognize(variant);
+   const add=(raw,confidence)=>{
+    const digits=String(raw||'').replace(/[^0-9]/g,'');
+    if(isElectricity?digits.length!==5:digits.length<4||digits.length>7)return;
+    const old=seen.get(digits);
+    if(old){old.hits++;old.confidence=Math.max(old.confidence,confidence)}
+    else{const item={digits,hits:1,confidence};seen.set(digits,item);candidates.push(item)}
+   };
+   for(const word of result.data.words||[])add(word.text,Number(word.confidence)||0);
+   const text=String(result.data.text||'').replace(/[^0-9]/g,'');
+   const length=isElectricity?5:null;
+   if(isElectricity){for(let n=0;n<=text.length-5;n++)add(text.slice(n,n+5),0)}
+   else {const m=text.match(/[0-9]{4,7}/g)||[];m.forEach(x=>add(x,0))}
   }
-  imageBitmap.close();
-  await worker.terminate();
-  candidates.sort((x,y)=>y.hits-x.hits||y.confidence-x.confidence);
-  const panel=$('#scan-candidates'),list=$('#scan-candidate-list');
-  list.innerHTML='';
-  if(!candidates.length){
-   panel.classList.add('hidden');
-   throw new Error($('#type').value==='electricity'?'Je n’ai pas repéré les 5 chiffres du Linky. Tu peux saisir l’index affiché directement dans le champ.':'Je n’ai pas identifié un index clair. Tu peux le saisir manuellement dans le champ.');
-  }
+  candidates.sort((a,b)=>b.hits-a.hits||b.confidence-a.confidence);
+  const panel=$('#scan-candidates'),list=$('#scan-candidate-list');list.innerHTML='';
+  if(!candidates.length){panel.classList.add('hidden');status.textContent=isElectricity?'Aucun groupe de 5 chiffres détecté. Agrandis la sélection autour des chiffres et réessaie, ou saisis l’index manuellement.':'Aucun index clair détecté. Agrandis la sélection ou saisis l’index manuellement.';return}
   panel.classList.remove('hidden');
-  for(const candidate of candidates.slice(0,8)){
-   const choice=document.createElement('button');
-   choice.type='button';choice.className='btn secondary';
+  for(const candidate of candidates.slice(0,10)){
+   const choice=document.createElement('button');choice.type='button';choice.className='btn secondary';
    choice.style.cssText='display:flex;justify-content:space-between;align-items:center;margin:0;text-align:left';
    const value=document.createElement('strong');value.textContent=candidate.digits;
-   const confidence=document.createElement('small');confidence.textContent=(candidate.hits>1?'Repéré '+candidate.hits+' fois':'Lecture à vérifier')+' · Utiliser';
+   const confidence=document.createElement('small');confidence.textContent=(candidate.hits>1?'Repéré '+candidate.hits+' fois':'À vérifier')+' · Utiliser';
    choice.append(value,confidence);
-   choice.addEventListener('click',()=>{
-    $('#index').value=candidate.digits;
-    updateReadingPreview();
-    status.textContent='Index choisi : '+candidate.digits+'. Vérifie qu’il correspond exactement à l’écran avant d’enregistrer.';
-    panel.classList.add('hidden');
-   });
+   choice.addEventListener('click',()=>{$('#index').value=candidate.digits;updateReadingPreview();status.textContent='Index choisi : '+candidate.digits+'. Vérifie-le sur le compteur avant de l’enregistrer.';panel.classList.add('hidden')});
    list.appendChild(choice);
   }
-  status.textContent='✅ '+candidates.length+' proposition(s) détectée(s) après amélioration de l’image. Choisis celle qui correspond à l’écran.';
-
- }catch(error){status.textContent='⚠️ '+(error.message||'Lecture impossible. Tu peux saisir l’index manuellement.')}
- finally{button.disabled=false;e.target.value=''}
-});
+  status.textContent='✅ '+candidates.length+' proposition(s). Vérifie les chiffres à l’écran avant de choisir.';
+ }catch(error){status.textContent='⚠️ Lecture impossible : '+(error.message||'réessaie avec une sélection plus large.')}
+ finally{if(worker)await worker.terminate();button.disabled=false}
+});;
 document.querySelectorAll('[data-meter]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-meter]').forEach(x=>x.classList.toggle('active',x===button));$('#type').value=button.dataset.meter;updateReadingGuide()}));$('#index').addEventListener('input',updateReadingPreview);$('#type').addEventListener('change',updateReadingGuide);updateReadingGuide();$('#reading-form').addEventListener('submit',e=>{e.preventDefault();const type=$('#type').value,index=Number($('#index').value),date=$('#date').value;if($('#index').value.trim()===''||!Number.isFinite(index)||index<0||!date)return;const previous=sorted(type).at(-1);if(previous&&index<previous.index){alert('Le nouvel index est inférieur au précédent. Vérifie la valeur saisie.');return}readings.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),type,index,date,created:Date.now()});save();e.target.reset();$('#date').value=today();updateReadingGuide();render();go('home')});$('#filter').addEventListener('change',renderHistory);$('#history-list').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b&&confirm('Supprimer ce relevé ?')){readings=readings.filter(x=>x.id!==b.dataset.del);save();render()}});
 $('#export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'Ma Maison',version:1,exportedAt:new Date().toISOString(),readings},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ma-maison-sauvegarde-'+today()+'.json';a.click();URL.revokeObjectURL(url);$('#backup-msg').textContent='Sauvegarde exportée.'});$('#import').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text()),arr=Array.isArray(data)?data:data.readings;if(!Array.isArray(arr)||arr.some(x=>!names[x.type]||!Number.isFinite(x.index)||!x.date))throw Error();if(!confirm('Importer cette sauvegarde et remplacer les relevés actuels ?'))return;readings=arr;save();render();$('#backup-msg').textContent='Sauvegarde importée avec succès.'}catch{$('#backup-msg').textContent='Fichier de sauvegarde invalide.'}e.target.value=''});$('#reset').addEventListener('click',()=>{if(confirm('Effacer définitivement tous les relevés de cet appareil ?')){readings=[];save();render();$('#backup-msg').textContent='Tous les relevés ont été effacés.'}});
 // Rappels locaux : contrôlés à l'ouverture et tant que l'application reste ouverte.
