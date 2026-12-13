@@ -54,7 +54,7 @@ footer{color:#8299b6}
 <h2 class="section-title">📊 Évolution des consommations</h2>
 <div id="charts"></div>
 </section>
-<section id="new" class="view"><div class="card reading-wizard"><h2 style="margin:0 0 6px">＋ Nouveau relevé</h2><p class="muted" style="margin:0 0 18px">Suis les étapes ci-dessous pour enregistrer ton compteur.</p><div class="wizard-step"><span class="step-number">1</span><div><strong>Quel compteur veux-tu relever ?</strong><p class="muted" style="margin:4px 0 10px">Choisis le compteur concerné.</p></div></div><div class="meter-choices" role="group" aria-label="Choisir le compteur"><button class="meter-choice active" type="button" data-meter="gas"><span>🔥</span><strong>Gaz</strong><small>m³</small></button><button class="meter-choice" type="button" data-meter="electricity"><span>⚡</span><strong>Électricité</strong><small>kWh</small></button><button class="meter-choice" type="button" data-meter="water"><span>💧</span><strong>Eau</strong><small>m³</small></button></div><form id="reading-form"><select id="type" class="hidden" aria-hidden="true" tabindex="-1"><option value="gas">Gaz</option><option value="electricity">Électricité</option><option value="water">Eau</option></select><div class="previous-reading" id="previous-reading" aria-live="polite"></div><div class="wizard-step" style="margin-top:20px"><span class="step-number">2</span><div><strong>Quel index est affiché sur ton compteur ?</strong><p class="muted" style="margin:4px 0 0">Recopie le chiffre affiché, sans faire le calcul de consommation.</p></div></div><label class="field">Nouvel index <input id="index" type="number" min="0" step="0.001" required placeholder="Ex. 5002" inputmode="decimal"></label><div class="scan-panel"><button class="btn secondary" id="scan-meter" type="button">📷 Prendre une photo du compteur</button><input id="meter-photo" type="file" accept="image/*" capture="environment" class="hidden"><p id="scan-status" class="muted" aria-live="polite">Photographie les chiffres de près, bien nets et sans reflet. Tu pourras vérifier l’index avant de l’enregistrer.</p></div><div class="wizard-step" style="margin-top:18px"><span class="step-number">3</span><div><strong>À quelle date as-tu relevé le compteur ?</strong></div></div><label class="field">Date du relevé<input id="date" type="date" required></label><div class="reading-preview" id="reading-preview" aria-live="polite">La consommation sera calculée automatiquement après l'enregistrement.</div><button class="btn" type="submit" style="margin-top:16px">✓ Enregistrer mon relevé</button></form></div></section>
+<section id="new" class="view"><div class="card reading-wizard"><h2 style="margin:0 0 6px">＋ Nouveau relevé</h2><p class="muted" style="margin:0 0 18px">Suis les étapes ci-dessous pour enregistrer ton compteur.</p><div class="wizard-step"><span class="step-number">1</span><div><strong>Quel compteur veux-tu relever ?</strong><p class="muted" style="margin:4px 0 10px">Choisis le compteur concerné.</p></div></div><div class="meter-choices" role="group" aria-label="Choisir le compteur"><button class="meter-choice active" type="button" data-meter="gas"><span>🔥</span><strong>Gaz</strong><small>m³</small></button><button class="meter-choice" type="button" data-meter="electricity"><span>⚡</span><strong>Électricité</strong><small>kWh</small></button><button class="meter-choice" type="button" data-meter="water"><span>💧</span><strong>Eau</strong><small>m³</small></button></div><form id="reading-form"><select id="type" class="hidden" aria-hidden="true" tabindex="-1"><option value="gas">Gaz</option><option value="electricity">Électricité</option><option value="water">Eau</option></select><div class="previous-reading" id="previous-reading" aria-live="polite"></div><div class="wizard-step" style="margin-top:20px"><span class="step-number">2</span><div><strong>Quel index est affiché sur ton compteur ?</strong><p class="muted" style="margin:4px 0 0">Recopie le chiffre affiché, sans faire le calcul de consommation.</p></div></div><label class="field">Nouvel index <input id="index" type="number" min="0" step="0.001" required placeholder="Ex. 5002" inputmode="decimal"></label><div class="scan-panel"><button class="btn secondary" id="scan-meter" type="button">📷 Prendre une photo du compteur</button><input id="meter-photo" type="file" accept="image/*" capture="environment" class="hidden"><p id="scan-status" class="muted" aria-live="polite">Photographie les chiffres de près, bien nets et sans reflet. Tu pourras vérifier l’index avant de l’enregistrer.</p><div id="scan-candidates" class="hidden" style="margin-top:12px;padding:12px;border:1px solid #355271;border-radius:13px;background:#091a30"><strong style="display:block;margin-bottom:8px;color:#dcecff">Chiffres détectés — choisis celui qui correspond à ton compteur :</strong><div id="scan-candidate-list" style="display:grid;gap:8px"></div><p class="muted" style="margin:10px 0 0">Si ton index n’apparaît pas, saisis-le directement dans le champ « Nouvel index ».</p></div></div><div class="wizard-step" style="margin-top:18px"><span class="step-number">3</span><div><strong>À quelle date as-tu relevé le compteur ?</strong></div></div><label class="field">Date du relevé<input id="date" type="date" required></label><div class="reading-preview" id="reading-preview" aria-live="polite">La consommation sera calculée automatiquement après l'enregistrement.</div><button class="btn" type="submit" style="margin-top:16px">✓ Enregistrer mon relevé</button></form></div></section>
 <section id="history" class="view"><div class="card"><div class="row"><h2 style="margin:0">Historique</h2><select id="filter" aria-label="Filtrer l'historique" style="max-width:145px;padding:10px;border:1px solid #dce4ef;border-radius:12px"><option value="all">Tous</option><option value="gas">Gaz</option><option value="electricity">Électricité</option><option value="water">Eau</option></select></div><div id="history-list" style="margin-top:12px"></div></div></section>
 <section id="settings" class="view">
 <!-- Protection PIN présente en premier dans les réglages : build v6 -->
@@ -120,24 +120,51 @@ $('#meter-photo').addEventListener('change',async e=>{
    for(let i=0;i<data.length;i+=4){const red=data[i],green=data[i+1],blue=data[i+2];if(red>105&&red>green*1.35&&red>blue*1.2){data[i]=255;data[i+1]=255;data[i+2]=255;}}
    context.putImageData(pixels,0,0);
   }
-  const result=await worker.recognize(canvas);await worker.terminate();imageBitmap.close();
-  const words=result.data.words||[];
   const candidates=[];
-  for(const word of words){
-   const token=String(word.text||'').trim();
-   // Ne jamais fusionner plusieurs groupes séparés par des espaces.
-   const digits=token.replace(/[^0-9]/g,'');
-   const isLinkyBase=$('#type').value==='electricity';
-   const validLength=isLinkyBase?digits.length===5:(digits.length>=4&&digits.length<=7);
-   if(validLength&&Number.isFinite(Number(digits))){
-    candidates.push({digits,confidence:Number(word.confidence)||0});
+  const seen=new Set();
+  // Plusieurs modes de lecture augmentent les chances de repérer l'index.
+  for(const mode of ['6','11','7']){
+   await worker.setParameters({tessedit_char_whitelist:'0123456789., ',tessedit_pageseg_mode:mode});
+   const result=await worker.recognize(canvas);
+   for(const word of (result.data.words||[])){
+    const token=String(word.text||'').trim();
+    const digits=token.replace(/[^0-9]/g,'');
+    const isElectricity=$('#type').value==='electricity';
+    const validLength=isElectricity?digits.length===5:(digits.length>=4&&digits.length<=7);
+    if(validLength&&Number.isFinite(Number(digits))){
+     const key=digits;
+     const confidence=Number(word.confidence)||0;
+     if(!seen.has(key)){seen.add(key);candidates.push({digits,confidence});}
+     else{const existing=candidates.find(x=>x.digits===key);if(existing)existing.confidence=Math.max(existing.confidence,confidence);}
+    }
    }
   }
+  await worker.terminate();imageBitmap.close();
   candidates.sort((x,y)=>y.confidence-x.confidence);
-  if(!candidates.length)throw new Error($('#type').value==='electricity'?'Je n’ai pas reconnu les 5 chiffres de l’index Linky. Recommence avec l’écran cadré de près, ou saisis l’index manuellement.':'Je n’ai pas identifié un index suffisamment clair. Essaie une photo cadrée uniquement sur les chiffres, ou saisis l’index manuellement.');
-  const value=candidates[0].digits;
-  $('#index').value=value;updateReadingPreview();
-  status.textContent='✅ Index détecté : '+value+'. Vérifie bien chaque chiffre avant d’enregistrer.';
+  const panel=$('#scan-candidates'),list=$('#scan-candidate-list');
+  list.innerHTML='';
+  if(!candidates.length){
+   panel.classList.add('hidden');
+   throw new Error($('#type').value==='electricity'?'Je n’ai pas repéré les 5 chiffres du Linky. Tu peux saisir 22454 ou l’index affiché directement dans le champ.':'Je n’ai pas identifié un index clair. Tu peux le saisir manuellement dans le champ.');
+  }
+  panel.classList.remove('hidden');
+  for(const candidate of candidates.slice(0,8)){
+   const choice=document.createElement('button');
+   choice.type='button';choice.className='btn secondary';
+   choice.style.cssText='display:flex;justify-content:space-between;align-items:center;margin:0;text-align:left';
+   const value=document.createElement('strong');value.textContent=candidate.digits;
+   const confidence=document.createElement('small');confidence.textContent='Lecture '+Math.round(candidate.confidence)+'% · Utiliser';
+   choice.append(value,confidence);
+   choice.addEventListener('click',()=>{
+    $('#index').value=candidate.digits;
+    updateReadingPreview();
+    status.textContent='Index choisi : '+candidate.digits+'. Vérifie qu’il correspond exactement à l’écran avant d’enregistrer.';
+    panel.classList.add('hidden');
+   });
+   list.appendChild(choice);
+  }
+  status.textContent='✅ '+candidates.length+' proposition(s) détectée(s). Aucune valeur n’a été remplie automatiquement : choisis le bon index ci-dessous.';
+
  }catch(error){status.textContent='⚠️ '+(error.message||'Lecture impossible. Tu peux saisir l’index manuellement.')}
  finally{button.disabled=false;e.target.value=''}
 });
