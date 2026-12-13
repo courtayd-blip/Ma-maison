@@ -127,12 +127,14 @@ $('#meter-photo').addEventListener('change',async e=>{
    const token=String(word.text||'').trim();
    // Ne jamais fusionner plusieurs groupes séparés par des espaces.
    const digits=token.replace(/[^0-9]/g,'');
-   if(digits.length>=4&&digits.length<=7&&Number.isFinite(Number(digits))){
+   const isLinkyBase=$('#type').value==='electricity';
+   const validLength=isLinkyBase?digits.length===5:(digits.length>=4&&digits.length<=7);
+   if(validLength&&Number.isFinite(Number(digits))){
     candidates.push({digits,confidence:Number(word.confidence)||0});
    }
   }
   candidates.sort((x,y)=>y.confidence-x.confidence);
-  if(!candidates.length)throw new Error('Je n’ai pas identifié un index suffisamment clair. Essaie une photo cadrée uniquement sur les chiffres, ou saisis l’index manuellement.');
+  if(!candidates.length)throw new Error($('#type').value==='electricity'?'Je n’ai pas reconnu les 5 chiffres de l’index Linky. Recommence avec l’écran cadré de près, ou saisis l’index manuellement.':'Je n’ai pas identifié un index suffisamment clair. Essaie une photo cadrée uniquement sur les chiffres, ou saisis l’index manuellement.');
   const value=candidates[0].digits;
   $('#index').value=value;updateReadingPreview();
   status.textContent='✅ Index détecté : '+value+'. Vérifie bien chaque chiffre avant d’enregistrer.';
