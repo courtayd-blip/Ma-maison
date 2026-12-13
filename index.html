@@ -121,20 +121,18 @@ $('#meter-photo').addEventListener('change',async e=>{
    context.putImageData(pixels,0,0);
   }
   const result=await worker.recognize(canvas);await worker.terminate();imageBitmap.close();
-  const raw=result.data.text||'';
-  const lines=raw.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  const words=result.data.words||[];
   const candidates=[];
-  for(const line of lines){
-   const matches=line.match(/[0-9][0-9\s.,]{1,}/g)||[];
-   for(const match of matches){
-    const cleaned=match.trim();
-    const integerPart=$('#type').value==='gas'?cleaned.split(/[.,]/)[0]:cleaned;
-    const digits=integerPart.replace(/\D/g,'');
-    if(digits.length>=2&&digits.length<=10)candidates.push({digits,score:digits.length});
+  for(const word of words){
+   const token=String(word.text||'').trim();
+   // Ne jamais fusionner plusieurs groupes séparés par des espaces.
+   const digits=token.replace(/[^0-9]/g,'');
+   if(digits.length>=4&&digits.length<=7&&Number.isFinite(Number(digits))){
+    candidates.push({digits,confidence:Number(word.confidence)||0});
    }
   }
-  candidates.sort((x,y)=>y.score-x.score);
-  if(!candidates.length)throw new Error('Je n’ai pas réussi à lire les chiffres. Essaie une photo plus proche et plus nette, ou saisis l’index manuellement.');
+  candidates.sort((x,y)=>y.confidence-x.confidence);
+  if(!candidates.length)throw new Error('Je n’ai pas identifié un index suffisamment clair. Essaie une photo cadrée uniquement sur les chiffres, ou saisis l’index manuellement.');
   const value=candidates[0].digits;
   $('#index').value=value;updateReadingPreview();
   status.textContent='✅ Index détecté : '+value+'. Vérifie bien chaque chiffre avant d’enregistrer.';
