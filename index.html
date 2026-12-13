@@ -145,7 +145,7 @@ $('#meter-photo').addEventListener('change',async e=>{
   list.innerHTML='';
   if(!candidates.length){
    panel.classList.add('hidden');
-   throw new Error($('#type').value==='electricity'?'Je n’ai pas repéré les 5 chiffres du Linky. Tu peux saisir 22454 ou l’index affiché directement dans le champ.':'Je n’ai pas identifié un index clair. Tu peux le saisir manuellement dans le champ.');
+   throw new Error($('#type').value==='electricity'?'Je n’ai pas repéré les 5 chiffres du Linky. Tu peux saisir l’index affiché directement dans le champ.':'Je n’ai pas identifié un index clair. Tu peux le saisir manuellement dans le champ.');
   }
   panel.classList.remove('hidden');
   for(const candidate of candidates.slice(0,8)){
