@@ -110,7 +110,17 @@ $('#meter-photo').addEventListener('change',async e=>{
   const Tesseract=await loadMaisonOcr();
   const worker=await Tesseract.createWorker('eng');
   await worker.setParameters({tessedit_char_whitelist:'0123456789., ',tessedit_pageseg_mode:'6'});
-  const result=await worker.recognize(file);await worker.terminate();
+  const imageBitmap=await createImageBitmap(file);
+  const canvas=document.createElement('canvas'),scale=Math.min(1,1800/imageBitmap.width);
+  canvas.width=Math.round(imageBitmap.width*scale);canvas.height=Math.round(imageBitmap.height*scale);
+  const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(imageBitmap,0,0,canvas.width,canvas.height);
+  // Les chiffres rouges après la virgule des compteurs de gaz sont masqués avant la lecture.
+  if($('#type').value==='gas'){
+   const pixels=context.getImageData(0,0,canvas.width,canvas.height),data=pixels.data;
+   for(let i=0;i<data.length;i+=4){const red=data[i],green=data[i+1],blue=data[i+2];if(red>105&&red>green*1.35&&red>blue*1.2){data[i]=255;data[i+1]=255;data[i+2]=255;}}
+   context.putImageData(pixels,0,0);
+  }
+  const result=await worker.recognize(canvas);await worker.terminate();imageBitmap.close();
   const raw=result.data.text||'';
   const lines=raw.split(/\n/).map(x=>x.trim()).filter(Boolean);
   const candidates=[];
