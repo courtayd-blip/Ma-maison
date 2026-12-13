@@ -233,7 +233,7 @@ $('#scan-read-crop').addEventListener('click',async()=>{
    const value=document.createElement('strong');value.textContent=candidate.digits;
    const confidence=document.createElement('small');confidence.textContent=(candidate.hits>1?'Repéré '+candidate.hits+' fois':'À vérifier')+' · Utiliser';
    choice.append(value,confidence);
-   choice.addEventListener('click',()=>{$('#index').value=candidate.digits;updateReadingPreview();status.textContent='Index choisi : '+candidate.digits+'. Vérifie-le sur le compteur avant de l’enregistrer.';panel.classList.add('hidden')});
+   choice.addEventListener('click',()=>{$('#index').value=candidate.digits;const target=document.querySelector('[data-batch="'+$('#type').value+'"]');if(target)target.value=candidate.digits;updateReadingPreview();status.textContent='Index choisi : '+candidate.digits+'. Vérifie-le sur le compteur avant de l’enregistrer.';panel.classList.add('hidden')});
    list.appendChild(choice);
   }
   status.textContent='✅ '+candidates.length+' proposition(s). Vérifie les chiffres à l’écran avant de choisir.';
