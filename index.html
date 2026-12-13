@@ -78,7 +78,7 @@ footer{color:#8299b6}
 </div>
 <div class="card"><h2 style="margin-top:0">💾 Sauvegarde & données</h2><p class="muted">Tu peux conserver une copie sur ton ordinateur ou importer une sauvegarde JSON. Tes relevés sont également synchronisés automatiquement en ligne lorsque tu es connecté.</p><button class="btn" id="export">⬇ Exporter mes données</button><label class="btn secondary" style="display:block;text-align:center;cursor:pointer">⬆ Importer une sauvegarde<input id="import" type="file" accept="application/json,.json" class="hidden"></label><p id="backup-msg" class="muted" aria-live="polite"></p></div>
 
-<div class="card"><h3 style="margin-top:0">🧾 Rappel pour aller faire les relevés</h3><label class="field" style="display:block"><span><input id="reading-reminder-enabled" type="checkbox" style="width:auto;min-height:0;margin-right:9px"> Activer le rappel mensuel des relevés</span></label><label class="field">Quand te prévenir ?<select id="reading-reminder-when"><option value="first-sunday">Le premier dimanche du mois</option></select></label><label class="field">Heure du rappel<input id="reading-time" type="time" value="09:00"></label><button class="btn" id="save-reading-reminder">Enregistrer le rappel</button><p class="muted">Rappel mensuel pour relever les compteurs de gaz, d’électricité et d’eau. Le premier dimanche du mois à l’heure choisie.</p></div><div class="card"><h3>🔔 Autorisations de notification</h3><button class="btn secondary" id="allow-notifications">Autoriser les notifications</button><p id="notification-status" class="muted" aria-live="polite">Autorise les notifications lorsque ton Samsung le demande.</p><p class="notice">Important : sans serveur de notifications, les rappels sont vérifiés lorsque l'application est ouverte. Une notification à l'heure prévue lorsque l'application est complètement fermée n'est pas garantie par le navigateur.</p></div>
+<div class="card"><h3 style="margin-top:0">🧾 Rappel pour aller faire les relevés</h3><label class="field" style="display:block"><span><input id="reading-reminder-enabled" type="checkbox" style="width:auto;min-height:0;margin-right:9px"> Activer le rappel mensuel des relevés</span></label><label class="field">Quand te prévenir ?<select id="reading-reminder-when"><option value="first-sunday">Le premier dimanche du mois</option></select></label><label class="field">Heure du rappel<input id="reading-time" type="time" value="09:00"></label><button class="btn" id="save-reading-reminder">Enregistrer le rappel</button><p class="muted">Rappel mensuel pour relever les compteurs de gaz, d’électricité et d’eau. Le premier dimanche du mois à l’heure choisie.</p></div><div class="card"><h3>🔔 Autorisations de notification</h3><button class="btn secondary" id="allow-notifications">Autoriser les notifications</button><p id="notification-status" class="muted" aria-live="polite">Autorise les notifications lorsque ton Samsung le demande.</p><p class="notice">Les rappels sont envoyés par le serveur de notifications Supabase, même lorsque l’application est fermée, si les notifications Push sont activées sur cet appareil et que tu es connecté à ton compte.</p></div>
 <div class="card"><h3>⚠️ Réinitialiser</h3><p class="muted">Supprime définitivement tous les relevés enregistrés sur cet appareil. Fais une sauvegarde avant.</p><button class="btn danger" id="reset">Effacer tous les relevés</button></div><div class="card"><h3>À savoir</h3><p class="notice">Pour garder tes données, utilise toujours le même navigateur et évite d'effacer ses données de site. Une sauvegarde JSON permet de transférer tes relevés vers un autre téléphone.</p></div></section>
 <footer>Ma Maison · Données stockées sur cet appareil</footer>
 </div>
@@ -120,6 +120,22 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addE
 const MAISON_SUPABASE_URL='https://wimxwebgokzqmnsdukkm.supabase.co';
 const MAISON_SUPABASE_KEY='sb_publishable__OBYbGkI-M5tjjjZ8zP6fA_IYORHKmV';
 const maisonSupabase=window.supabase.createClient(MAISON_SUPABASE_URL,MAISON_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+async function refreshMaisonPushStatus(){
+  const status=$('#notification-status');
+  if(!('Notification'in window)){updateNotificationStatus();return}
+  if(Notification.permission!=='granted'){updateNotificationStatus();return}
+  if(!('serviceWorker'in navigator)||!('PushManager'in window)){status.textContent='Notifications autorisées, mais les notifications Push ne sont pas prises en charge sur cet appareil.';return}
+  try{
+    const registration=await navigator.serviceWorker.ready;
+    const subscription=await registration.pushManager.getSubscription();
+    status.textContent=subscription?'✅ Notifications Push activées sur cet appareil.':'Notifications autorisées, mais abonnement Push absent. Appuie sur « Autoriser les notifications » pour le rétablir.';
+  }catch{status.textContent='Notifications autorisées. Vérification de l’abonnement Push impossible pour le moment.'}
+}
+refreshMaisonPushStatus();
+window.addEventListener('pageshow',refreshMaisonPushStatus);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshMaisonPushStatus()});
+maisonSupabase.auth.onAuthStateChange(()=>refreshMaisonPushStatus());
+
 async function refreshMaisonPushStatus(){
   const status=$('#notification-status');
   if(!('Notification'in window)){updateNotificationStatus();return}
