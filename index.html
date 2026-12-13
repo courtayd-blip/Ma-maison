@@ -112,8 +112,9 @@ function paintScanCrop(){
  const r=maisonScanRect;if(!r)return;
  cropCtx.save();cropCtx.fillStyle='rgba(0,0,0,.42)';
  cropCtx.fillRect(0,0,cropCanvas.width,cropCanvas.height);
- cropCtx.clearRect(r.x,r.y,r.w,r.h);
- cropCtx.drawImage(maisonScanBitmap,r.x,r.y,r.w,r.h,r.x,r.y,r.w,r.h);
+ const sx=r.x/cropCanvas.width*maisonScanBitmap.width,sy=r.y/cropCanvas.height*maisonScanBitmap.height;
+ const sw=r.w/cropCanvas.width*maisonScanBitmap.width,sh=r.h/cropCanvas.height*maisonScanBitmap.height;
+ cropCtx.drawImage(maisonScanBitmap,sx,sy,sw,sh,r.x,r.y,r.w,r.h);
  cropCtx.strokeStyle='#38d6ff';cropCtx.lineWidth=Math.max(3,cropCanvas.width/300);
  cropCtx.strokeRect(r.x,r.y,r.w,r.h);cropCtx.restore();
 }
