@@ -41,12 +41,13 @@ footer{color:#8299b6}
 .chart line{stroke:#38516d}.chart polyline{stroke:#43a0ff}.chart circle{fill:#75bdff}.chart text{fill:#a9bad1}
 @media(prefers-reduced-motion:no-preference){.btn,.tab,.card,.meter{transition:background .2s,border-color .2s,transform .2s}.btn:active,.tab:active{transform:scale(.985)}}
 #scan-crop-editor{display:none!important}
+.home-cloud-status{display:inline-flex;align-items:center;gap:9px;margin:12px 0 0;padding:9px 13px;border-radius:999px;border:1px solid #75404b;background:#4a202b;color:#ffdce1;font:700 12px system-ui;cursor:pointer}.home-cloud-status.online{background:#123d2b;border-color:#23834f;color:#c9f7d9}.home-cloud-status .cloud-dot{width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 3px #ef444422}.home-cloud-status.online .cloud-dot{background:#22c55e;box-shadow:0 0 0 3px #22c55e22}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header><h1>🏡 Ma Maison</h1><p>Suivi de tes compteurs · Gaz · Électricité · Eau</p></header>
+<header><h1>🏡 Ma Maison</h1><p>Suivi de tes compteurs · Gaz · Électricité · Eau</p><button type="button" id="home-cloud-status" class="home-cloud-status offline" onclick="go('settings')" aria-live="polite"><span class="cloud-dot offline"></span><strong>Sauvegarde en ligne : déconnecté</strong></button></header>
 <div class="wrap">
 <nav class="tabs" aria-label="Navigation"><button class="tab active" data-view="home">Accueil</button><button class="tab" data-view="new">Nouveau relevé</button><button class="tab" data-view="history">Historique</button><button class="tab" data-view="settings">Réglages</button></nav>
 <section id="home" class="view active">
@@ -307,7 +308,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshMai
 maisonSupabase.auth.onAuthStateChange(()=>refreshMaisonPushStatus());
 let maisonCloudUser=null,maisonCloudReady=false,maisonBackupTimer=null,maisonCloudBusy=false;
 const cloudStatus=(s)=>{const el=$('#cloud-status');if(el)el.textContent=s};
-function syncCloudButtons(){const connected=!!maisonCloudUser;$('#cloud-login-fields').classList.toggle('hidden',connected);$('#cloud-signed-in').classList.toggle('hidden',!connected);$('#cloud-signed-in-label').textContent=connected?'Connecté en tant que '+(maisonCloudUser.email||'compte Supabase'):' ';$('#cloud-login').classList.toggle('hidden',connected);$('#cloud-signup').classList.toggle('hidden',connected);$('#cloud-logout').classList.toggle('hidden',!connected);const actions=$('#cloud-actions');if(actions)actions.classList.toggle('hidden',!connected);const dot=$('#cloud-connection-dot'),label=$('#cloud-connection-label');if(dot)dot.className='cloud-dot '+(connected?'online':'offline');if(label)label.textContent=connected?'Connecté':'Déconnecté'}
+function syncCloudButtons(){const connected=!!maisonCloudUser;$('#cloud-login-fields').classList.toggle('hidden',connected);$('#cloud-signed-in').classList.toggle('hidden',!connected);$('#cloud-signed-in-label').textContent=connected?'Connecté en tant que '+(maisonCloudUser.email||'compte Supabase'):' ';$('#cloud-login').classList.toggle('hidden',connected);$('#cloud-signup').classList.toggle('hidden',connected);$('#cloud-logout').classList.toggle('hidden',!connected);const actions=$('#cloud-actions');if(actions)actions.classList.toggle('hidden',!connected);const dot=$('#cloud-connection-dot'),label=$('#cloud-connection-label');if(dot)dot.className='cloud-dot '+(connected?'online':'offline');if(label)label.textContent=connected?'Connecté':'Déconnecté';const home=$('#home-cloud-status');if(home){home.classList.toggle('online',connected);home.classList.toggle('offline',!connected);home.innerHTML='<span class="cloud-dot '+(connected?'online':'offline')+'"></span><strong>'+(connected?'Sauvegarde en ligne : connecté':'Sauvegarde en ligne : déconnecté')+'</strong>'}}
 function maisonBackupPayload(){return {readings,reminders,version:1,updatedAt:new Date().toISOString()}}
 function scheduleCloudBackup(){if(!maisonCloudReady||!maisonCloudUser||maisonCloudBusy)return;clearTimeout(maisonBackupTimer);maisonBackupTimer=setTimeout(uploadMaisonBackup,1100)}
 async function uploadMaisonBackup(){if(!maisonCloudReady||!maisonCloudUser||maisonCloudBusy)return;const payload=maisonBackupPayload();const {error}=await maisonSupabase.from('maison_backups').upsert({user_id:maisonCloudUser.id,backup_data:payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error){cloudStatus('Erreur de sauvegarde : '+error.message);return}cloudStatus('')}
