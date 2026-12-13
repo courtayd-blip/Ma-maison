@@ -45,9 +45,13 @@ footer{color:#8299b6}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
+<style id="nas-status-style">
+.nas-status-indicator{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;margin:0 4px}
+.nas-status-dot{width:13px;height:13px;border-radius:50%;display:block;background:#ef4444;box-shadow:0 0 0 4px #ef444422}
+.nas-status-indicator.online .nas-status-dot{background:#22c55e;box-shadow:0 0 0 4px #22c55e25}
+</style></head>
 <body>
-<header><h1>🏡 Ma Maison</h1><p>Suivi de tes compteurs · Gaz · Électricité · Eau</p><button type="button" id="home-cloud-status" class="home-cloud-status offline" onclick="go('settings')" aria-label="État de la connexion Supabase" title="Déconnecté"><span class="cloud-dot offline"></span></button></header>
+<header><h1>🏡 Ma Maison</h1><p>Suivi de tes compteurs · Gaz · Électricité · Eau</p><button type="button" id="home-cloud-status" class="home-cloud-status offline" onclick="go('settings')" aria-label="État de la connexion Supabase" title="Déconnecté"><span class="cloud-dot offline"></span></button><span id="nas-status-indicator" class="nas-status-indicator offline" role="status" aria-label="NAS éteint" title="NAS éteint"><span class="nas-status-dot"></span></span></header>
 <div class="wrap">
 <nav class="tabs" aria-label="Navigation"><button class="tab active" data-view="home">Accueil</button><button class="tab" data-view="new">Nouveau relevé</button><button class="tab" data-view="history">Historique</button><button class="tab" data-view="settings">Réglages</button></nav>
 <section id="home" class="view active">
@@ -331,4 +335,10 @@ maisonSupabase.auth.onAuthStateChange((_event,session)=>{if(session?.user&&sessi
 (async()=>{const {data}=await maisonSupabase.auth.getSession();if(data.session)await setMaisonCloudSession(data.session);else syncCloudButtons()})();
 
 </script>
-</body></html>
+<script>
+(()=>{const el=document.getElementById('nas-status-indicator');if(!el)return;
+const url='https://wimxwebgokzqmnsdukkm.supabase.co/functions/v1/nas-status';
+async function refreshNasStatus(){try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('status');const s=await r.json();const online=s.online===true;el.classList.toggle('online',online);el.classList.toggle('offline',!online);const label=online?'NAS allumé':'NAS éteint';el.title=label;el.setAttribute('aria-label',label)}catch(e){el.classList.remove('online');el.classList.add('offline');el.title='État du NAS indisponible';el.setAttribute('aria-label','État du NAS indisponible')}}
+refreshNasStatus();setInterval(refreshNasStatus,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNasStatus()});
+})();
+</script></body></html>
