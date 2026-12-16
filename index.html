@@ -65,6 +65,7 @@ header{background:linear-gradient(125deg,#062b3c,#07545d 58%,#087f83);border:1px
 .chart-card{box-shadow:0 10px 28px #0007,inset 0 1px 0 #ffffff14}
 @media(prefers-reduced-motion:no-preference){.card,.meter,.tab,.btn,.bottom button{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}.card:hover,.meter:hover{box-shadow:0 14px 32px #0008,inset 0 1px 0 #ffffff1c}.btn:active,.tab:active{transform:scale(.985)}}
 </style>
+<style id="meter-month-comparison-style">.meter-compare{display:grid!important;gap:5px;margin-top:10px;padding-top:9px;border-top:1px solid #31536c;font-size:11px;line-height:1.4}.meter-compare strong{display:inline!important;font-size:12px!important}.meter-better{color:#65dfb4!important}.meter-higher{color:#f2c879!important}</style>
 </head>
 <body>
 <header class="maison-header"><h1>🏡 Ma Maison</h1><p>Suivi de tes compteurs · Gaz · Électricité · Eau</p></header>
@@ -109,7 +110,42 @@ header{background:linear-gradient(125deg,#062b3c,#07545d 58%,#087f83);border:1px
 const KEY='ma-maison-readings-v1';const names={gas:{label:'Gaz',unit:'m³',emoji:'🔥'},electricity:{label:'Électricité',unit:'kWh',emoji:'⚡'},water:{label:'Eau',unit:'m³',emoji:'💧'}};let readings=load();const $=s=>document.querySelector(s);const fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:3}).format(n);const today=()=>new Date().toISOString().slice(0,10);$('#date').value=today();
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}function save(){localStorage.setItem(KEY,JSON.stringify(readings));scheduleCloudBackup()}function sorted(type){return readings.filter(x=>!type||x.type===type).sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created)}function consumption(item){const arr=sorted(item.type),i=arr.findIndex(x=>x.id===item.id);return i>0?Math.max(0,item.index-arr[i-1].index):null}
 function render(){renderMeters();renderCharts();renderHistory()}
-function renderMeters(){ $('#meter-cards').innerHTML=Object.entries(names).map(([k,v])=>{const a=sorted(k),last=a.at(-1);return `<article class="meter"><div class="emoji">${v.emoji}</div><h3>${v.label}</h3><strong>${last?fmt(last.index)+' '+v.unit:'—'}</strong><small>${last?'Dernier relevé · '+new Date(last.date+'T12:00:00').toLocaleDateString('fr-FR'):'Aucun relevé'}</small></article>`}).join('')}
+function estimateMonthUsage(type,year,month){
+ const arr=sorted(type),start=Date.UTC(year,month-1,1),end=Date.UTC(year,month,1),monthDays=end-start;
+ let total=0,covered=0;
+ for(let i=1;i<arr.length;i++){
+  const a=Date.parse(arr[i-1].date+'T00:00:00Z'),b=Date.parse(arr[i].date+'T00:00:00Z');
+  if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)continue;
+  const overlap=Math.max(0,Math.min(b,end)-Math.max(a,start));
+  if(!overlap)continue;
+  total+=Math.max(0,Number(arr[i].index)-Number(arr[i-1].index))*overlap/(b-a);
+  covered+=overlap;
+ }
+ return {total,coverage:covered/monthDays};
+}
+function monthComparison(type){
+ const now=new Date(),found=[];
+ for(let offset=1;offset<=12&&found.length<2;offset++){
+  const d=new Date(now.getFullYear(),now.getMonth()-offset,1);
+  const estimate=estimateMonthUsage(type,d.getFullYear(),d.getMonth()+1);
+  if(estimate.coverage>=.65)found.push({date:d,...estimate});
+ }
+ return found.length===2?{latest:found[0],previous:found[1]}:null;
+}
+function renderMeters(){
+ $('#meter-cards').innerHTML=Object.entries(names).map(([k,v])=>{
+  const a=sorted(k),last=a.at(-1),comparison=monthComparison(k);
+  let compareHtml='<small class="meter-compare muted">Ajoute des relevés réguliers pour comparer les mois.</small>';
+  if(comparison){
+   const delta=comparison.latest.total-comparison.previous.total;
+   const percent=comparison.previous.total>0?delta/comparison.previous.total*100:null;
+   const direction=Math.abs(delta)<.0005?'stable':delta<0?'en baisse':'en hausse';
+   const monthLabel=d=>d.toLocaleDateString('fr-FR',{month:'long'});
+   compareHtml='<small class="meter-compare"><span>Estimation '+monthLabel(comparison.latest.date)+' : <strong>'+fmt(comparison.latest.total)+' '+v.unit+'</strong></span><span class="'+(delta<=0?'meter-better':'meter-higher')+'">'+direction+(percent===null?'':' de '+Math.abs(percent).toFixed(0)+' %')+' vs '+monthLabel(comparison.previous.date)+'</span></small>';
+  }
+  return '<article class="meter"><div class="emoji">'+v.emoji+'</div><h3>'+v.label+'</h3><strong>'+(last?fmt(last.index)+' '+v.unit:'—')+'</strong><small>'+(last?'Dernier relevé · '+new Date(last.date+'T12:00:00').toLocaleDateString('fr-FR'):'Aucun relevé')+'</small>'+compareHtml+'</article>';
+ }).join('');
+}
 function renderCharts(){ $('#charts').innerHTML=Object.entries(names).map(([k,v])=>{const a=sorted(k);if(a.length<2)return `<div class="card chart-card"><h3>${v.emoji} ${v.label} (${v.unit})</h3><div class="empty-chart">Deux relevés minimum pour afficher l'évolution</div></div>`;const vals=a.slice(1).map((x,i)=>({date:x.date,value:x.index-a[i].index}));const max=Math.max(...vals.map(x=>x.value),1),w=600,h=210,p=35,step=(w-2*p)/Math.max(vals.length-1,1);let pts=vals.map((x,i)=>`${p+i*step},${h-p-(x.value/max)*(h-2*p)}`).join(' ');let dots=vals.map((x,i)=>`<circle cx="${p+i*step}" cy="${h-p-(x.value/max)*(h-2*p)}" r="5" fill="#2366ad"/>`).join('');let labels=vals.map((x,i)=>i===0||i===vals.length-1?`<text x="${p+i*step}" y="${h-5}" font-size="12" text-anchor="middle" fill="#758195">${new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR',{month:'short',year:'2-digit'})}</text>`:'').join('');return `<div class="card chart-card"><h3>${v.emoji} ${v.label} (${v.unit})</h3><svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Consommation ${v.label}"><line x1="${p}" y1="${h-p}" x2="${w-p}" y2="${h-p}" stroke="#e4eaf3"/><polyline points="${pts}" fill="none" stroke="#2366ad" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}</svg><p class="muted">${vals.map(x=>`${new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR')} : ${fmt(x.value)} ${v.unit}`).join(' · ')}</p></div>`}).join('')}
 function renderHistory(){const f=$('#filter').value;const order=['water','gas','electricity'];const renderItems=a=>a.sort((x,y)=>y.date.localeCompare(x.date)||y.created-x.created).map(x=>{const v=names[x.type],c=consumption(x);return `<div class="history-item"><div><strong>${v.emoji} ${v.label}</strong><small>${new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR')}</small></div><div class="value">${fmt(x.index)} ${v.unit}<br><small>${c===null?'Premier relevé':'+'+fmt(c)+' '+v.unit}</small></div><button title="Supprimer" aria-label="Supprimer ce relevé" data-del="${x.id}" style="border:0;background:#fff0f0;color:#a52e38;border-radius:10px;padding:9px">✕</button></div>`}).join('');const groups=order.filter(type=>f==='all'||f===type).map(type=>{const a=readings.filter(x=>x.type===type);return a.length?`<section class="history-group"><h3 class="history-category">${names[type].emoji} ${names[type].label}</h3>${renderItems(a)}</section>`:''}).filter(Boolean);$('#history-list').innerHTML=groups.length?groups.join(''):'<p class="muted">Aucun relevé pour le moment.</p>'}
 function go(view){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===view));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===view));if(view==='history')renderHistory();window.scrollTo({top:0,behavior:'smooth'})}document.querySelectorAll('[data-view]').forEach(x=>x.addEventListener('click',()=>go(x.dataset.view)));
