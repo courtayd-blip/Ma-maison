@@ -104,6 +104,12 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 @media(max-width:560px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+<style id="maison-overview-style">
+.maison-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.maison-overview article{min-width:0;padding:14px 12px;border:1px solid #347286;border-radius:17px;background:linear-gradient(145deg,#173e55,#10283e);box-shadow:0 12px 25px #0005,inset 0 1px #ffffff18}
+.maison-overview article span{display:block;font-size:19px}.maison-overview article strong{display:block;margin:7px 0 3px;color:#8cefe0;font-size:22px;line-height:1.15}.maison-overview article small{display:block;color:#a9bfd2;font-size:10px}
+@media(max-width:390px){.maison-overview{gap:6px}.maison-overview article{padding:10px 7px;border-radius:13px}.maison-overview article strong{font-size:18px}.maison-overview article small{font-size:9px}}
+</style>
 </head>
 <body>
 <header class="maison-header"><h1>🏡 Ma Maison</h1><p>Suivi de tes compteurs · Gaz · Électricité · Eau</p></header>
@@ -111,6 +117,7 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 <nav class="tabs" aria-label="Navigation"><button class="tab active" data-view="home">Accueil</button><button class="tab" data-view="new">Nouveau relevé</button><button class="tab" data-view="history">Historique</button><button class="tab" data-view="settings">Réglages</button></nav>
 <section id="home" class="view active">
 
+<div id="maisonOverview" class="maison-overview" aria-label="Résumé des relevés"><article><span>📚</span><strong id="maisonReadingCount">0</strong><small>Relevés enregistrés</small></article><article><span>🏠</span><strong id="maisonMeterCount">0/3</strong><small>Compteurs suivis</small></article><article><span>🕒</span><strong id="maisonLastReading">—</strong><small>Dernier relevé</small></article></div>
 <div class="meter-grid" id="meter-cards"></div>
 <h2 class="section-title">📊 Évolution des consommations</h2>
 <div id="charts"></div>
@@ -147,7 +154,13 @@ body,button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 <script>
 const KEY='ma-maison-readings-v1';const names={gas:{label:'Gaz',unit:'m³',emoji:'🔥'},electricity:{label:'Électricité',unit:'kWh',emoji:'⚡'},water:{label:'Eau',unit:'m³',emoji:'💧'}};let readings=load();const $=s=>document.querySelector(s);const fmt=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:3}).format(n);const today=()=>new Date().toISOString().slice(0,10);$('#date').value=today();
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}function save(){localStorage.setItem(KEY,JSON.stringify(readings));scheduleCloudBackup()}function sorted(type){return readings.filter(x=>!type||x.type===type).sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created)}function consumption(item){const arr=sorted(item.type),i=arr.findIndex(x=>x.id===item.id);return i>0?Math.max(0,item.index-arr[i-1].index):null}
-function render(){renderMeters();renderCharts();renderHistory()}
+function render(){
+ const latest=readings.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created)[0];
+ $('#maisonReadingCount').textContent=readings.length;
+ $('#maisonMeterCount').textContent=Object.keys(names).filter(type=>readings.some(x=>x.type===type)).length+'/3';
+ $('#maisonLastReading').textContent=latest?new Date(latest.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):'—';
+ renderMeters();renderCharts();renderHistory();
+}
 function estimateMonthUsage(type,year,month){
  const arr=sorted(type),start=Date.UTC(year,month-1,1),end=Date.UTC(year,month,1),monthDays=end-start;
  let total=0,covered=0;
