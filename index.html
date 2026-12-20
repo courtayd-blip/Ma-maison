@@ -84,6 +84,19 @@ input:focus,select:focus,textarea:focus{border-color:#62e8df!important;box-shado
 .bottom,.bottom-nav{background:linear-gradient(180deg,#102b40f5,#061326fa)!important;border-top:1px solid #39788a!important;box-shadow:0 -10px 28px #0008,inset 0 1px 0 #ffffff15!important;backdrop-filter:blur(16px)}
 @media(prefers-reduced-motion:no-preference){.panel,.stat,.card,.meter,.chart-card,.vehicle-card,.reminder-card,.summary-card,.tile,.app-card,button,.btn,.tab,nav button,.tabs button{transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}.panel:active,.card:active,.meter:active,.tile:active{transform:translateY(1px) scale(.995)}button:active,.btn:active,.tab:active{transform:translateY(1px) scale(.98)}}
 </style>
+<style id="chart-readability-v1">
+.chart-card{padding:19px 15px}
+.chart-card h3{font-size:18px;line-height:1.35;margin-bottom:5px}
+.chart-hint{margin:0 0 10px;color:#c1d5e8;font-size:13px;line-height:1.45}
+.chart-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.chart{width:100%;height:auto;min-width:0;display:block;overflow:visible}
+.chart-list-title{margin:12px 0 7px;font-size:14px;font-weight:800;color:#eaf8ff}
+.chart-readings{display:grid;gap:7px}
+.chart-reading-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 11px;border:1px solid #355b72;border-radius:12px;background:linear-gradient(110deg,#102b42,#173b50);font-size:13px;line-height:1.35}
+.chart-reading-row span{color:#d4e5f4}
+.chart-reading-row strong{color:#72eee2;white-space:nowrap;font-size:14px}
+@media(max-width:430px){.chart-card{padding:16px 12px}.chart{height:auto}.chart-reading-row{font-size:12px;padding:10px}.chart-reading-row strong{font-size:13px}}
+</style>
 </head>
 <body>
 <header class="maison-header"><h1>🏡 Ma Maison</h1><p>Suivi de tes compteurs · Gaz · Électricité · Eau</p></header>
@@ -164,7 +177,32 @@ function renderMeters(){
   return '<article class="meter"><div class="emoji">'+v.emoji+'</div><h3>'+v.label+'</h3><strong>'+(last?fmt(last.index)+' '+v.unit:'—')+'</strong><small>'+(last?'Dernier relevé · '+new Date(last.date+'T12:00:00').toLocaleDateString('fr-FR'):'Aucun relevé')+'</small>'+compareHtml+'</article>';
  }).join('');
 }
-function renderCharts(){ $('#charts').innerHTML=Object.entries(names).map(([k,v])=>{const a=sorted(k);if(a.length<2)return `<div class="card chart-card"><h3>${v.emoji} ${v.label} (${v.unit})</h3><div class="empty-chart">Deux relevés minimum pour afficher l'évolution</div></div>`;const vals=a.slice(1).map((x,i)=>({date:x.date,value:x.index-a[i].index}));const max=Math.max(...vals.map(x=>x.value),1),w=600,h=210,p=35,step=(w-2*p)/Math.max(vals.length-1,1);let pts=vals.map((x,i)=>`${p+i*step},${h-p-(x.value/max)*(h-2*p)}`).join(' ');let dots=vals.map((x,i)=>`<circle cx="${p+i*step}" cy="${h-p-(x.value/max)*(h-2*p)}" r="5" fill="#2366ad"/>`).join('');let labels=vals.map((x,i)=>i===0||i===vals.length-1?`<text x="${p+i*step}" y="${h-5}" font-size="12" text-anchor="middle" fill="#758195">${new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR',{month:'short',year:'2-digit'})}</text>`:'').join('');return `<div class="card chart-card"><h3>${v.emoji} ${v.label} (${v.unit})</h3><svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Consommation ${v.label}"><line x1="${p}" y1="${h-p}" x2="${w-p}" y2="${h-p}" stroke="#e4eaf3"/><polyline points="${pts}" fill="none" stroke="#2366ad" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}</svg><p class="muted">${vals.map(x=>`${new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR')} : ${fmt(x.value)} ${v.unit}`).join(' · ')}</p></div>`}).join('')}
+function renderCharts(){
+ $('#charts').innerHTML=Object.entries(names).map(([k,v])=>{
+  const a=sorted(k);
+  if(a.length<2)return `<div class="card chart-card"><h3>${v.emoji} ${v.label} (${v.unit})</h3><div class="empty-chart">Deux relevés minimum pour afficher l'évolution</div></div>`;
+  const vals=a.slice(1).map((x,i)=>({date:x.date,value:Math.max(0,Number(x.index)-Number(a[i].index))}));
+  const maxValue=Math.max(...vals.map(x=>x.value),1);
+  const scaleMax=maxValue*1.12,w=640,h=260,left=68,right=22,top=24,bottom=48;
+  const plotW=w-left-right,plotH=h-top-bottom;
+  const xAt=i=>left+(vals.length===1?plotW/2:i*plotW/(vals.length-1));
+  const yAt=value=>top+plotH-(value/scaleMax)*plotH;
+  const points=vals.map((x,i)=>xAt(i)+','+yAt(x.value)).join(' ');
+  const grid=Array.from({length:5},(_,i)=>{
+   const value=scaleMax*(4-i)/4,y=top+plotH*i/4;
+   return `<line x1="${left}" y1="${y}" x2="${w-right}" y2="${y}" stroke="#55718b" stroke-opacity=".48" stroke-dasharray="4 5"/><text x="${left-10}" y="${y+5}" font-size="15" text-anchor="end" fill="#d4e5f4">${fmt(value)}</text>`;
+  }).join('');
+  const dots=vals.map((x,i)=>`<circle cx="${xAt(i)}" cy="${yAt(x.value)}" r="6" fill="#20c7c3" stroke="#eaffff" stroke-width="2"/>`).join('');
+  const labelStep=Math.max(1,Math.ceil(vals.length/5));
+  const dates=vals.map((x,i)=>{
+   if(i!==0&&i!==vals.length-1&&i%labelStep!==0)return '';
+   const d=new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
+   return `<text x="${xAt(i)}" y="${h-14}" font-size="14" text-anchor="middle" fill="#d4e5f4">${d}</text>`;
+  }).join('');
+  const rows=[...vals].reverse().map(x=>`<div class="chart-reading-row"><span>${new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</span><strong>${fmt(x.value)} ${v.unit}</strong></div>`).join('');
+  return `<div class="card chart-card"><h3>${v.emoji} ${v.label} — consommation par période</h3><p class="chart-hint">Chaque point représente la consommation entre deux relevés.</p><div class="chart-scroll"><svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Graphique de consommation ${v.label} avec échelle et dates">${grid}<polyline points="${points}" fill="none" stroke="#20c7c3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${dots}${dates}</svg></div><div class="chart-list-title">Détail des consommations</div><div class="chart-readings">${rows}</div></div>`;
+ }).join('');
+}
 function renderHistory(){const f=$('#filter').value;const order=['water','gas','electricity'];const renderItems=a=>a.sort((x,y)=>y.date.localeCompare(x.date)||y.created-x.created).map(x=>{const v=names[x.type],c=consumption(x);return `<div class="history-item"><div><strong>${v.emoji} ${v.label}</strong><small>${new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR')}</small></div><div class="value">${fmt(x.index)} ${v.unit}<br><small>${c===null?'Premier relevé':'+'+fmt(c)+' '+v.unit}</small></div><button title="Supprimer" aria-label="Supprimer ce relevé" data-del="${x.id}" style="border:0;background:#fff0f0;color:#a52e38;border-radius:10px;padding:9px">✕</button></div>`}).join('');const groups=order.filter(type=>f==='all'||f===type).map(type=>{const a=readings.filter(x=>x.type===type);return a.length?`<section class="history-group"><h3 class="history-category">${names[type].emoji} ${names[type].label}</h3>${renderItems(a)}</section>`:''}).filter(Boolean);$('#history-list').innerHTML=groups.length?groups.join(''):'<p class="muted">Aucun relevé pour le moment.</p>'}
 function go(view){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===view));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===view));if(view==='history')renderHistory();window.scrollTo({top:0,behavior:'smooth'})}document.querySelectorAll('[data-view]').forEach(x=>x.addEventListener('click',()=>go(x.dataset.view)));
 function updateReadingGuide(){const type=$('#type').value,v=names[type],previous=sorted(type).at(-1),box=$('#previous-reading');box.innerHTML='Lecture photo sélectionnée : <strong>'+v.label+'</strong>. '+(previous?'Dernier index : '+fmt(previous.index)+' '+v.unit+'.':'Aucun relevé précédent.');$('#index').placeholder=previous?'Index supérieur à '+fmt(previous.index):'Ex. 5002';Object.keys(names).forEach(k=>{const p=sorted(k).at(-1),el=$('#previous-'+k),input=document.querySelector('[data-batch="'+k+'"]');if(el)el.textContent=p?'Dernier relevé : '+fmt(p.index)+' '+names[k].unit+' · '+new Date(p.date+'T12:00:00').toLocaleDateString('fr-FR'):'Aucun relevé précédent';if(input)input.placeholder=p?'Dernier index : '+fmt(p.index):'Nouvel index '+names[k].unit;});updateReadingPreview()}function updateReadingPreview(){const box=$('#reading-preview');const entered=[...document.querySelectorAll('.batch-index')].filter(x=>x.value.trim()!=='');if(!entered.length){box.textContent='Renseigne un ou plusieurs index. Ils seront enregistrés ensemble avec la date choisie.';return}const warnings=[];entered.forEach(input=>{const type=input.dataset.batch,index=Number(input.value),previous=sorted(type).at(-1);if(!Number.isFinite(index)||index<0)warnings.push(names[type].label+' : index invalide');else if(previous&&index<previous.index)warnings.push(names[type].label+' : index inférieur au précédent ('+fmt(previous.index)+')')});box.textContent=warnings.length?'⚠️ '+warnings.join(' · '):entered.length+' index prêt(s) à être enregistré(s) ensemble.'}
