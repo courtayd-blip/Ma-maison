@@ -415,30 +415,15 @@ async function refreshMaisonPushStatus(){
   const status=$('#notification-status');
   if(!('Notification'in window)){updateNotificationStatus();return}
   if(Notification.permission!=='granted'){updateNotificationStatus();return}
-  if(!('serviceWorker'in navigator)||!('PushManager'in window)){status.textContent='Notifications autorisées, mais les notifications Push ne sont pas prises en charge sur cet appareil.';return}
+  if(!('serviceWorker'in navigator)||!('PushManager'in window)){
+    status.textContent='Notifications autorisées, mais les notifications Push ne sont pas prises en charge sur cet appareil.';
+    return;
+  }
   try{
-    const registration=await navigator.serviceWorker.ready;
-    const subscription=await registration.pushManager.getSubscription();
-    status.textContent=subscription?'✅ Notifications Push activées sur cet appareil.':'Notifications autorisées, mais abonnement Push absent. Appuie sur « Autoriser les notifications » pour le rétablir.';
-  }catch{status.textContent='Notifications autorisées. Vérification de l’abonnement Push impossible pour le moment.'}
-}
-refreshMaisonPushStatus();
-window.addEventListener('pageshow',refreshMaisonPushStatus);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshMaisonPushStatus()});
-maisonSupabase.auth.onAuthStateChange(()=>refreshMaisonPushStatus());
-
-async function refreshMaisonPushStatus(){
-  const status=$('#notification-status');
-  if(!('Notification'in window)){updateNotificationStatus();return}
-  if(Notification.permission!=='granted'){updateNotificationStatus();return}
-  if(!('serviceWorker'in navigator)||!('PushManager'in window)){updateNotificationStatus();return}
-  try{
-    const registration=await navigator.serviceWorker.ready;
-    const subscription=await registration.pushManager.getSubscription();
     // Réassocie ou recrée silencieusement l'abonnement si Android autorise déjà les notifications.
     await registerMaisonPush();
   }catch{
-    updateNotificationStatus();
+    status.textContent='Notifications autorisées. Vérification automatique de l’abonnement impossible.';
   }
 }
 refreshMaisonPushStatus();
