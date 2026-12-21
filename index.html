@@ -435,12 +435,8 @@ async function refreshMaisonPushStatus(){
   try{
     const registration=await navigator.serviceWorker.ready;
     const subscription=await registration.pushManager.getSubscription();
-    if(subscription){
-      // Réassocie automatiquement l'abonnement déjà autorisé au compte Supabase.
-      await registerMaisonPush();
-    }else{
-      status.textContent='Notifications autorisées, mais abonnement Push absent. Appuie sur « Autoriser les notifications » pour le rétablir.';
-    }
+    // Réassocie ou recrée silencieusement l'abonnement si Android autorise déjà les notifications.
+    await registerMaisonPush();
   }catch{
     updateNotificationStatus();
   }
