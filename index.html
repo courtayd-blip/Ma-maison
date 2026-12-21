@@ -151,6 +151,23 @@ header p{color:#77777f!important}
 .step-number{background:#007aff!important}
 @media(prefers-reduced-motion:no-preference){.card,.meter,.btn,.tab{transition:transform .2s ease,box-shadow .2s ease}.card:hover,.meter:hover{box-shadow:0 12px 30px #0000000b!important}}
 </style>
+<style id="apple-premium-layout-2026">
+/* Ma Maison — résumé en premier et navigation basse */
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+.wrap{max-width:1000px!important;padding:18px clamp(14px,3vw,28px) calc(105px + env(safe-area-inset-bottom))!important}
+nav.tabs{position:fixed!important;z-index:60!important;left:50%!important;transform:translateX(-50%)!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:min(620px,calc(100% - 24px))!important;display:flex!important;justify-content:space-around!important;gap:5px!important;padding:8px!important;border:1px solid #e5e5ea!important;border-radius:22px!important;background:#ffffffed!important;box-shadow:0 10px 34px #00000012!important;backdrop-filter:blur(22px)!important}
+nav.tabs .tab{flex:1!important;min-width:0!important;padding:11px 7px!important;border:0!important;border-radius:15px!important;background:transparent!important;color:#77777f!important;font-size:12px!important}
+nav.tabs .tab.active{background:#007aff!important;color:#fff!important;box-shadow:0 4px 12px #007aff25!important}
+#maisonOverview{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin:6px 0 18px!important}
+#maisonOverview article{background:#fff!important;border:1px solid #e8e8ed!important;border-radius:19px!important;padding:17px!important;box-shadow:0 5px 18px #00000006!important}
+#maisonOverview article span{display:block;font-size:20px!important;margin-bottom:8px!important}
+#maisonOverview article strong{display:block;font-size:25px!important;letter-spacing:-.7px!important;color:#1d1d1f!important}
+#maisonOverview article small{display:block;color:#77777f!important;font-size:11px!important;margin-top:4px!important}
+.meter-grid{gap:14px!important}
+.meter{border-radius:22px!important;padding:19px!important;box-shadow:0 6px 20px #00000007!important}
+.section-title{font-size:22px!important;letter-spacing:-.6px!important;margin-top:28px!important}
+@media(max-width:560px){nav.tabs{width:calc(100% - 16px)!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;padding:6px!important}nav.tabs .tab{font-size:10px!important;padding:10px 3px!important}#maisonOverview{gap:7px!important}#maisonOverview article{padding:11px 8px!important}#maisonOverview article strong{font-size:20px!important}#maisonOverview article small{font-size:10px!important}.meter-grid{grid-template-columns:1fr!important}}
+</style>
 </head>
 <body>
 <header class="maison-header"><h1>🏡 Ma Maison</h1><p>Suivi de tes compteurs · Gaz · Électricité · Eau</p></header>
